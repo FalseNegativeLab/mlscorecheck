@@ -39,11 +39,11 @@ def _filter_stare(data: dict, imageset: str | list, annotator: str) -> list:
 
 def check_stare_vessel_aggregated_mos(
     imageset: str | list,
+    annotator: str,
     scores: dict,
-    eps: float,
+    eps: float | dict,
     *,
-    annotator: str = "ah",
-    testset_score_bounds: dict | None = None,
+    score_bounds: dict | None = None,
     solver_name: str | None = None,
     timeout: int | None = None,
     verbosity: int = 1,

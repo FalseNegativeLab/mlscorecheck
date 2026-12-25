@@ -9,7 +9,6 @@ import pytest
 
 from mlscorecheck.aggregated import (
     Evaluation,
-    Experiment,
     compare_scores,
     generate_dataset,
     generate_evaluation,
@@ -45,7 +44,7 @@ four_combs = [["acc", "sens", "spec", "bacc"]]
 random_seeds = list(range(5))
 
 
-def test_evaluate_timeout() -> None:
+def test_evaluate_timeout():
     """
     Testing the evaluate_timeout function
     """
@@ -55,7 +54,7 @@ def test_evaluate_timeout() -> None:
         Mock lp_problem class
         """
 
-        def __init__(self) -> None:
+        def __init__(self):
             """
             Constructor of the mock class
             """
@@ -63,20 +62,14 @@ def test_evaluate_timeout() -> None:
 
     mock = Mock()
 
-    # Create dummy objects for testing - need Experiment, not Evaluation
-    dummy_evaluation_dict = generate_evaluation(random_state=42)
-    dummy_experiment = Experiment(evaluations=[dummy_evaluation_dict], aggregation="som")
-    dummy_scores: dict = {"acc": 0.5}
-    dummy_subset: list[str] = ["acc"]
-
     with warnings.catch_warnings(record=True) as warn:
-        evaluate_timeout(mock, dummy_experiment, dummy_scores, 0.1, dummy_subset)
+        evaluate_timeout(mock, None, None, None, None)
         assert len(warn) == 1
 
 
 @pytest.mark.parametrize("random_seed", random_seeds)
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
-def test_instantiation(random_seed: int, aggregation: str) -> None:
+def test_instantiation(random_seed: int, aggregation: str):
     """
     Testing the instantiation of evaluations
 
@@ -102,7 +95,7 @@ def test_instantiation(random_seed: int, aggregation: str) -> None:
 
 @pytest.mark.parametrize("random_seed", random_seeds)
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
-def test_sample_figures(random_seed: int, aggregation: str) -> None:
+def test_sample_figures(random_seed: int, aggregation: str):
     """
     Testing the sampling of figures
 
@@ -126,8 +119,8 @@ def test_sample_figures(random_seed: int, aggregation: str) -> None:
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
 @pytest.mark.parametrize("rounding_decimals", [2, 3, 4])
 def test_linear_programming_success(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities
 
@@ -170,8 +163,8 @@ def test_linear_programming_success(
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
 @pytest.mark.parametrize("rounding_decimals", [2, 3, 4])
 def test_linear_programming_evaluation_generation_success(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities by generating the evaluation
 
@@ -182,15 +175,9 @@ def test_linear_programming_evaluation_generation_success(
         rounding_decimals (int): the number of decimals to round to
     """
 
-    evaluation_dict = generate_evaluation(random_state=random_seed, aggregation=aggregation)
-    assert isinstance(evaluation_dict, dict), "generate_evaluation should return dict when return_scores=False"
+    evaluation = generate_evaluation(random_state=random_seed, aggregation=aggregation)
 
-    evaluation = Evaluation(
-        dataset=evaluation_dict["dataset"],
-        folding=evaluation_dict["folding"],
-        aggregation=evaluation_dict["aggregation"],
-        fold_score_bounds=evaluation_dict.get("fold_score_bounds"),
-    )
+    evaluation = Evaluation(**evaluation)
 
     evaluation.sample_figures(random_state=random_seed)
 
@@ -216,7 +203,7 @@ def test_linear_programming_evaluation_generation_success(
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
 def test_linear_programming_evaluation_generation_failure(
     random_seed: int, aggregation: str
-) -> None:
+):
     """
     Testing the linear programming functionalities by generating the evaluation
 
@@ -225,15 +212,9 @@ def test_linear_programming_evaluation_generation_failure(
         aggregation (str): the aggregation to use ('mos'/'som')
     """
 
-    evaluation_dict = generate_evaluation(random_state=random_seed, aggregation=aggregation)
-    assert isinstance(evaluation_dict, dict), "generate_evaluation should return dict when return_scores=False"
+    evaluation = generate_evaluation(random_state=random_seed, aggregation=aggregation)
 
-    evaluation = Evaluation(
-        dataset=evaluation_dict["dataset"],
-        folding=evaluation_dict["folding"],
-        aggregation=evaluation_dict["aggregation"],
-        fold_score_bounds=evaluation_dict.get("fold_score_bounds"),
-    )
+    evaluation = Evaluation(**evaluation)
 
     evaluation.sample_figures(random_state=random_seed)
 
@@ -248,7 +229,7 @@ def test_linear_programming_evaluation_generation_failure(
 
 @pytest.mark.parametrize("random_seed", random_seeds)
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
-def test_get_fold_score_bounds(random_seed: int, aggregation: str) -> None:
+def test_get_fold_score_bounds(random_seed: int, aggregation: str):
     """
     Testing the extraction of fold score bounds
 
@@ -257,15 +238,9 @@ def test_get_fold_score_bounds(random_seed: int, aggregation: str) -> None:
         aggregation (str): the aggregation to use ('mos'/'som')
     """
 
-    evaluation_dict = generate_evaluation(random_state=random_seed, aggregation=aggregation)
-    assert isinstance(evaluation_dict, dict), "generate_evaluation should return dict when return_scores=False"
+    evaluation = generate_evaluation(random_state=random_seed, aggregation=aggregation)
 
-    evaluation = Evaluation(
-        dataset=evaluation_dict["dataset"],
-        folding=evaluation_dict["folding"],
-        aggregation=evaluation_dict["aggregation"],
-        fold_score_bounds=evaluation_dict.get("fold_score_bounds"),
-    )
+    evaluation = Evaluation(**evaluation)
     evaluation.sample_figures().calculate_scores()
 
     score_bounds = get_fold_score_bounds(evaluation, feasible=True)
@@ -280,8 +255,8 @@ def test_get_fold_score_bounds(random_seed: int, aggregation: str) -> None:
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [3, 4])
 def test_linear_programming_success_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities by generating the evaluation
     with bounds
@@ -312,13 +287,7 @@ def test_linear_programming_success_bounds(
 
     assert lp_program.status in (0, 1)
 
-    # Direct evaluation instead of evaluate_timeout since we have an Evaluation, not Experiment
-    if lp_program.status == 1:
-        populated = skeleton.populate(lp_program)
-        assert compare_scores(
-            scores, populated.calculate_scores(), 10 ** (-rounding_decimals), subset
-        )
-        assert populated.check_bounds()["bounds_flag"] is True
+    evaluate_timeout(lp_program, skeleton, scores, 10 ** (-rounding_decimals), subset)
 
 
 @pytest.mark.parametrize("subset", two_combs + three_combs + four_combs)
@@ -326,8 +295,8 @@ def test_linear_programming_success_bounds(
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [3, 4])
 def test_linear_programming_failure_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities by generating the evaluation
     with bounds
@@ -358,23 +327,16 @@ def test_linear_programming_failure_bounds(
 
     assert lp_program.status in (-1, 0)
 
-    # Direct evaluation instead of evaluate_timeout since we have an Evaluation, not Experiment  
-    # For infeasible problems, just check the status
+    evaluate_timeout(lp_program, skeleton, scores, 10 ** (-rounding_decimals), subset)
 
 
-def test_others() -> None:
+def test_others():
     """
     Testing other functionalities
     """
 
-    evaluation_dict = generate_evaluation(aggregation="som",
+    evaluation = generate_evaluation(aggregation="som",
                                         feasible_fold_score_bounds=True,
                                         random_state=5)
-    assert isinstance(evaluation_dict, dict), "generate_evaluation should return dict when return_scores=False"
     with pytest.raises(ValueError):
-        Evaluation(
-            dataset=evaluation_dict["dataset"],
-            folding=evaluation_dict["folding"],
-            aggregation=evaluation_dict["aggregation"],
-            fold_score_bounds=evaluation_dict.get("fold_score_bounds"),
-        )
+        Evaluation(**evaluation)

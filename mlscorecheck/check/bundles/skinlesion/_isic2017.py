@@ -9,7 +9,7 @@ from ...binary import check_1_testset_no_kfold
 __all__ = ["check_isic2017", "_prepare_testset_isic2017"]
 
 
-def _prepare_testset_isic2017(target: str | list, against: str | list | None) -> dict:
+def _prepare_testset_isic2017(target: str | list, against: str | list) -> dict:
     """
     Preperation of the test set
 
@@ -25,12 +25,7 @@ def _prepare_testset_isic2017(target: str | list, against: str | list | None) ->
     data = get_experiment("skinlesion.isic2017")
 
     target = [target] if isinstance(target, str) else target
-    
-    if against is None:
-        all_classes = ['M', 'SK', 'N']
-        against = [cls for cls in all_classes if cls not in target]
-    else:
-        against = [against] if isinstance(against, str) else against
+    against = [against] if isinstance(against, str) else against
 
     mapping = {"M": "melanoma", "SK": "seborrheic keratosis", "N": "nevus"}
 
@@ -41,11 +36,11 @@ def _prepare_testset_isic2017(target: str | list, against: str | list | None) ->
 
 
 def check_isic2017(
-    target: str,
-    scores: dict,
-    eps: float,
     *,
-    against: str | None = None,
+    target: str | list,
+    against: str | list,
+    scores: dict,
+    eps: float | dict,
     numerical_tolerance: float = NUMERICAL_TOLERANCE,
 ) -> dict:
     """
