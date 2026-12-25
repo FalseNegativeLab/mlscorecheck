@@ -28,10 +28,10 @@ __all__ = [
 
 
 def generate_dataset(
-    max_p: int = 100,
-    max_n: int = 100,
-    *,
-    random_state: int | None = None,
+    max_p: int = 500,
+    max_n: int = 500,
+    random_state: int | np.random.RandomState | None = None,
+    no_name: bool = False,
 ) -> dict:
     """
     Generate a random dataset specification

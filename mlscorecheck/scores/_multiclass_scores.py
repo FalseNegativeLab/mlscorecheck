@@ -66,8 +66,9 @@ __all__ = [
 
 
 def multiclass_score_macro(confusion_matrix: np.ndarray, 
-                          score_funcs: dict,
-                          average: str = 'macro') -> float:
+                          score_function: Callable,
+                          additional_params: dict | None = None,
+                          name: str | None = None) -> float:
     """
     Calculates the multiclass macro average score
 
@@ -193,9 +194,10 @@ def multiclass_score_weighted(confusion_matrix: np.ndarray,
 
 
 def multiclass_score(confusion_matrix: np.ndarray, 
-                    score_name: str,
-                    average: str = 'macro',
-                    additional_params: dict | None = None) -> float:
+                    score_function: Callable,
+                    average: str,
+                    additional_params: dict | None = None,
+                    name: str | None = None) -> float:
     """
     Calculates the multiclass average score
 

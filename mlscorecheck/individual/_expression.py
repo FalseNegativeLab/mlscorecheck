@@ -39,7 +39,7 @@ class Expression:
         self.expression = expression
         self.symbols = symbols
 
-    def evaluate(self, subs: dict) -> float | int | "Interval" | "IntervalUnion":
+    def evaluate(self, subs: dict) -> "float | int | Interval | IntervalUnion":
         """
         Evaluates the expression
 
