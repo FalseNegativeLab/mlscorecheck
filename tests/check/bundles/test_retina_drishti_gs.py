@@ -20,9 +20,7 @@ test_identifiers = list(data["test"].keys())
 @pytest.mark.parametrize("image_identifier", test_identifiers)
 @pytest.mark.parametrize("target", ["OD", "OC"])
 @pytest.mark.parametrize("confidence", [0.5, 0.75])
-def test_image_consistent(
-    random_seed: int, image_identifier: str, target: str, confidence: float
-):
+def test_image_consistent(random_seed: int, image_identifier: str, target: str, confidence: float):
     """
     Testing the image level tests with a consistent configuration
 
@@ -114,9 +112,7 @@ def test_aggregated_consistent(
         confidence (float): the confidence level
         aggregation (str): the aggregation to be used
     """
-    testsets = _prepare_testsets_drishti_gs(
-        subset=subset, target=target, confidence=confidence
-    )
+    testsets = _prepare_testsets_drishti_gs(subset=subset, target=target, confidence=confidence)
 
     scores = generate_scores_for_testsets(
         testsets,
@@ -151,9 +147,7 @@ def test_aggregated_inconsistent(
         confidence (float): the confidence level
         aggregation (str): the aggregation to be used
     """
-    testsets = _prepare_testsets_drishti_gs(
-        subset=subset, target=target, confidence=confidence
-    )
+    testsets = _prepare_testsets_drishti_gs(subset=subset, target=target, confidence=confidence)
 
     scores = generate_scores_for_testsets(
         testsets,

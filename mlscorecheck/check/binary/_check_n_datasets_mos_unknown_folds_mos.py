@@ -5,6 +5,8 @@ in a kfold scenarios and mean of scores aggregation on multiple datasets,
 but without knowing the fold configurations.
 """
 
+from __future__ import annotations
+
 import copy
 
 import numpy as np
@@ -41,7 +43,7 @@ def estimate_n_experiments(evaluations: list, available_scores: list | None = No
         )
         for evaluation in evaluations
     ]
-    return int(np.prod(counts))
+    return np.prod(counts)
 
 
 def check_n_datasets_mos_unknown_folds_mos(
@@ -156,7 +158,7 @@ def check_n_datasets_mos_unknown_folds_mos(
         "aggregation": "mos",
     }
 
-    results: dict = {"details": [], "inconsistency": True}
+    results = {"details": [], "inconsistency": True}
 
     for experiment_config in experiment_kfolds_generator(experiment, list(scores.keys())):
         result = check_n_datasets_mos_known_folds_mos(

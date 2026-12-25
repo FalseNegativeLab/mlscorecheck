@@ -19,9 +19,7 @@ def test_consistency(random_seed):
     """
 
     testset = get_experiment("skinlesion.isic2016")
-    scores = generate_scores_for_testsets(
-        [testset], rounding_decimals=4, random_state=random_seed
-    )
+    scores = generate_scores_for_testsets([testset], rounding_decimals=4, random_state=random_seed)
 
     results = check_isic2016(scores=scores, eps=1e-4)
     assert not results["inconsistency"]
@@ -37,9 +35,7 @@ def test_inconsistency(random_seed):
     """
 
     testset = get_experiment("skinlesion.isic2016")
-    scores = generate_scores_for_testsets(
-        [testset], rounding_decimals=4, random_state=random_seed
-    )
+    scores = generate_scores_for_testsets([testset], rounding_decimals=4, random_state=random_seed)
 
     scores["acc"] = (1.0 + scores["spec"]) / 2.0
 

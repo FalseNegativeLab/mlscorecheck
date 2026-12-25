@@ -15,7 +15,7 @@ def evaluate_timeout(result: dict, inconsistent: bool):
         result (dict): the resulting dictionary
         inconsistent (bool): whether the test should be consistent or not
     """
-    if result['lp_status'] != 'timeout':
-        assert result['inconsistency'] == inconsistent
+    if result["lp_status"] != "timeout":
+        assert result["inconsistency"] == inconsistent
     else:
-        warnings.warn("test timed out")
+        warnings.warn("test timed out", stacklevel=2)

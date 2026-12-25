@@ -2,6 +2,8 @@
 This module implements the loading of data
 """
 
+from __future__ import annotations
+
 import json
 import os
 from importlib.resources import files

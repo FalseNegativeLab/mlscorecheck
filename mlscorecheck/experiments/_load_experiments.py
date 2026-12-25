@@ -2,26 +2,28 @@
 This module implements the loading of complete experimental settings
 """
 
+from __future__ import annotations
+
 import os
-from typing import Any, cast
+from typing import Any
 
 __all__ = [
     "get_experiment",
-    "load_drive",
-    "load_tpehg",
-    "load_isic2016",
-    "load_isic2017",
-    "load_stare",
     "load_chase_db1",
     "load_diaretdb0",
     "load_diaretdb1",
-    "load_hrf",
     "load_drishti_gs",
+    "load_drive",
+    "load_hrf",
+    "load_isic2016",
+    "load_isic2017",
+    "load_stare",
+    "load_tpehg",
 ]
 
 from ..core import load_json
 
-experiments: dict[str, Any] = {}
+experiments = {}
 
 
 def get_experiment(name: str) -> dict[str, Any]:
@@ -35,7 +37,7 @@ def get_experiment(name: str) -> dict[str, Any]:
         dict: the experiment dataset
     """
     if name in experiments:
-        return cast(dict[str, Any], experiments[name])
+        return experiments[name]
 
     if name == "retina.drive":
         experiments[name] = load_drive()
@@ -60,7 +62,7 @@ def get_experiment(name: str) -> dict[str, Any]:
     else:
         raise ValueError(f"unknown dataset {name}")
 
-    return cast(dict[str, Any], experiments[name])
+    return experiments[name]
 
 
 def load_chase_db1() -> dict:
@@ -85,7 +87,7 @@ def load_diaretdb0() -> dict:
         dict: the experiment specifications
     """
     prefix = os.path.join("experiments", "retina", "diaretdb0")
-    return cast(dict[Any, Any], load_json(prefix, "diaretdb0.json"))
+    return load_json(prefix, "diaretdb0.json")
 
 
 def load_diaretdb1() -> dict:
@@ -96,7 +98,7 @@ def load_diaretdb1() -> dict:
         dict: the experiment specifications
     """
     prefix = os.path.join("experiments", "retina", "diaretdb1")
-    return cast(dict[Any, Any], load_json(prefix, "diaretdb1.json"))
+    return load_json(prefix, "diaretdb1.json")
 
 
 def load_drishti_gs() -> dict:
@@ -166,7 +168,7 @@ def load_tpehg() -> dict:
         dict: the drive experiments
     """
     prefix = os.path.join("experiments", "ehg")
-    return cast(dict[Any, Any], load_json(prefix, "tpehg.json")["distribution"])
+    return load_json(prefix, "tpehg.json")["distribution"]
 
 
 def load_isic2016() -> dict:
@@ -177,7 +179,7 @@ def load_isic2016() -> dict:
         dict: the testset
     """
     prefix = os.path.join("experiments", "skinlesion", "isic2016")
-    return cast(dict[Any, Any], load_json(prefix, "isic2016.json")["distribution"])
+    return load_json(prefix, "isic2016.json")["distribution"]
 
 
 def load_isic2017() -> dict:
@@ -189,4 +191,4 @@ def load_isic2017() -> dict:
         dict: the testset
     """
     prefix = os.path.join("experiments", "skinlesion", "isic2017")
-    return cast(dict[Any, Any], load_json(prefix, "isic2017.json")["distribution"])
+    return load_json(prefix, "isic2017.json")["distribution"]

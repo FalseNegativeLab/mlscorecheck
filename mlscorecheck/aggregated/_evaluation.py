@@ -2,6 +2,8 @@
 This module implements the abstraction for an Evaluation
 """
 
+from __future__ import annotations
+
 import pulp as pl
 
 from ..core import NUMERICAL_TOLERANCE, dict_mean, init_random_state, round_scores
@@ -54,7 +56,7 @@ class Evaluation:
             "n": sum(fold.n for fold in self.folds),
         }
 
-        self.scores: dict | None = None
+        self.scores = None
 
     def to_dict(self) -> dict:
         """
@@ -71,10 +73,8 @@ class Evaluation:
         }
 
     def sample_figures(
-        self, 
-        random_state: int | None = None, 
-        score_subset: list | None = None
-    ) -> "Evaluation":
+        self, random_state: int | None = None, score_subset: list | None = None
+    ) -> Evaluation:
         """
         Samples the figures in the evaluation
 
@@ -124,9 +124,6 @@ class Evaluation:
         elif self.aggregation == "mos":
             self.scores = dict_mean([fold.scores for fold in self.folds])
 
-        if self.scores is None:
-            return {}
-
         return (
             self.scores
             if rounding_decimals is None
@@ -146,7 +143,7 @@ class Evaluation:
         """
 
         for fold in self.folds:
-            fold.init_lp(scores=scores)
+            fold.init_lp(scores=scores, lp_problem=lp_problem)
 
         score_subset = aggregated_scores
         if scores is not None:
@@ -155,12 +152,11 @@ class Evaluation:
         self.calculate_scores(score_subset=score_subset)
 
         for fold in self.folds:
-            if self.fold_score_bounds is not None:
-                add_bounds(lp_problem, fold.scores, self.fold_score_bounds, fold.identifier)
+            add_bounds(lp_problem, fold.scores, self.fold_score_bounds, fold.identifier)
 
         return lp_problem
 
-    def populate(self, lp_problem: pl.LpProblem) -> "Evaluation":
+    def populate(self, lp_problem: pl.LpProblem) -> Evaluation:
         """
         Populates the evaluation with the figures in the solved linear programming problem
 
@@ -186,7 +182,7 @@ class Evaluation:
             dict: a summary of the test, with the boolean flag under ``bounds_flag``
                     indicating the overall results
         """
-        results: dict = {"folds": []}
+        results = {"folds": []}
         for fold in self.folds:
             tmp = {
                 "fold": fold.to_dict() | {"tp": fold.tp, "tn": fold.tn},

@@ -2,8 +2,9 @@
 This module implements some operations related to dictionaries
 """
 
+from __future__ import annotations
+
 import numpy as np
-from typing import Any
 
 __all__ = ["dict_mean", "dict_minmax"]
 
@@ -19,7 +20,7 @@ def dict_mean(dicts: list[dict[str, float]]) -> dict[str, float]:
         dict: the dictionary with the mean figures
     """
 
-    result = dict.fromkeys(dicts[0], 0.0)
+    result = dict.fromkeys(dicts[0], 0)
 
     for tmp in dicts:
         for key in tmp:
@@ -49,4 +50,4 @@ def dict_minmax(dicts: list[dict[str, float]]) -> dict[str, tuple[float, float]]
             if tmp[key] > result[key][1]:
                 result[key][1] = tmp[key]
 
-    return {key: (value[0], value[1]) for key, value in result.items()}
+    return result

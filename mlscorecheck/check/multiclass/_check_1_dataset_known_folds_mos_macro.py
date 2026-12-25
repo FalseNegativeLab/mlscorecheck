@@ -3,6 +3,8 @@ This module implements the multiclass tests in a k-fold MoS scenario with macro 
 of scores of classes.
 """
 
+from __future__ import annotations
+
 from ...aggregated import create_folds_multiclass, transform_multiclass_fold_to_binary
 from ...core import NUMERICAL_TOLERANCE
 from ..binary import check_n_datasets_mos_known_folds_mos

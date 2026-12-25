@@ -1,16 +1,15 @@
 """
-Interval arithmetics
+This module implements the interval arithmetics
 """
 
-from typing import Union
-import numpy as np
+from __future__ import annotations
 
-from ..core import NUMERICAL_TOLERANCE
+import numpy as np
 
 __all__ = ["Interval", "IntervalUnion", "sqrt"]
 
 
-def sqrt(obj: "float | Interval | IntervalUnion") -> "Interval | IntervalUnion | float":
+def sqrt(obj: float | Interval | IntervalUnion) -> Interval | IntervalUnion | float:
     """
     Square root of an interval or interval union
 
@@ -21,7 +20,7 @@ def sqrt(obj: "float | Interval | IntervalUnion") -> "Interval | IntervalUnion |
         Interval|IntervalUnion|numeric: the square root of the parameter
     """
 
-    result = obj**0.5 if isinstance(obj, Interval | IntervalUnion) else obj**0.5
+    result = obj**0.5
 
     return result
 
@@ -69,9 +68,9 @@ class Interval:
         Returns:
             bool: True if the interval contains the value, otherwise False
         """
-        return bool(self.lower_bound <= value <= self.upper_bound)
+        return self.lower_bound <= value <= self.upper_bound
 
-    def intersection(self, other: "Interval | IntervalUnion") -> "Interval":
+    def intersection(self, other: Interval | IntervalUnion) -> Interval:
         """
         Returns the intersection of two intervals
 
@@ -111,9 +110,9 @@ class Interval:
         if self.upper_bound - self.lower_bound >= 1.0:
             return True
 
-        return bool(np.ceil(self.lower_bound) == np.floor(self.upper_bound))
+        return np.ceil(self.lower_bound) == np.floor(self.upper_bound)
 
-    def shrink_to_integers(self) -> "Interval":
+    def shrink_to_integers(self) -> Interval:
         """
         Shrinks the interval to integers
 
@@ -131,7 +130,7 @@ class Interval:
         """
         if not self.is_empty():
             integer = self.shrink_to_integers()
-            return int(integer.upper_bound - integer.lower_bound + 1)
+            return integer.upper_bound - integer.lower_bound + 1
         return 0
 
     def is_empty(self) -> bool:
@@ -141,9 +140,9 @@ class Interval:
         Returns:
             bool: True if the interval is empty, False otherwise
         """
-        return bool(self.upper_bound < self.lower_bound)
+        return self.upper_bound < self.lower_bound
 
-    def __add__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __add__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The addition operator
 
@@ -167,7 +166,7 @@ class Interval:
             upper_bound=self.upper_bound + other.upper_bound,
         )
 
-    def __radd__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __radd__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The right hand addition
 
@@ -179,7 +178,7 @@ class Interval:
         """
         return self + other
 
-    def __sub__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __sub__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The subtraction operator
 
@@ -203,7 +202,7 @@ class Interval:
             upper_bound=self.upper_bound - other.lower_bound,
         )
 
-    def __rsub__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __rsub__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The right hand subtraction
 
@@ -215,7 +214,7 @@ class Interval:
         """
         return (-1) * self + other
 
-    def __mul__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __mul__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The multiplication operator
 
@@ -241,7 +240,7 @@ class Interval:
 
         return Interval(min(term0, term1, term2, term3), max(term0, term1, term2, term3))
 
-    def __rmul__(self, other: Union[int, float, "Interval"]) -> Union["Interval", "IntervalUnion"]:
+    def __rmul__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The right hand multiplication operator
 
@@ -253,9 +252,7 @@ class Interval:
         """
         return self.__mul__(other)
 
-    def __truediv__(
-        self, other: Union[int, float, "Interval"]
-    ) -> Union["Interval", "IntervalUnion"]:
+    def __truediv__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The division operator
 
@@ -292,9 +289,7 @@ class Interval:
 
         return IntervalUnion([self * res_0, self * res_1])
 
-    def __rtruediv__(
-        self, other: Union[int, float, "Interval"]
-    ) -> Union["Interval", "IntervalUnion"]:
+    def __rtruediv__(self, other: int | float | Interval) -> Interval | IntervalUnion:
         """
         The right hand division operator
 
@@ -304,7 +299,7 @@ class Interval:
         Returns:
             Interval: the ratio
         """
-        if not isinstance(other, Interval | IntervalUnion):
+        if not isinstance(other, (Interval, IntervalUnion)):
             other = Interval(other, other)
 
         return other / self
@@ -316,7 +311,7 @@ class Interval:
         Returns:
             str: the representation
         """
-        return str(f"({str(self.lower_bound)}, {str(self.upper_bound)})")
+        return str(f"({self.lower_bound!s}, {self.upper_bound!s})")
 
     def __eq__(self, other: object) -> bool:
         """
@@ -330,7 +325,7 @@ class Interval:
         """
         if not isinstance(other, Interval):
             return False
-        return bool(self.lower_bound == other.lower_bound and self.upper_bound == other.upper_bound)
+        return self.lower_bound == other.lower_bound and self.upper_bound == other.upper_bound
 
     def __ne__(self, other: object) -> bool:
         """
@@ -344,7 +339,7 @@ class Interval:
         """
         return not self.__eq__(other)
 
-    def __neg__(self) -> "Interval":
+    def __neg__(self) -> Interval:
         """
         The negation operator
 
@@ -353,7 +348,7 @@ class Interval:
         """
         return (-1) * self
 
-    def __pow__(self, other: Union[int, float]) -> "Interval":
+    def __pow__(self, other: int | float) -> Interval:
         """
         The power operation on the interval
 
@@ -381,7 +376,7 @@ class Interval:
 
         return res
 
-    def representing_int(self) -> Union[int, None]:
+    def representing_int(self) -> int | None:
         """
         Returns a representative integer
 
@@ -390,7 +385,7 @@ class Interval:
         """
         shrunk = self.shrink_to_integers()
         if not shrunk.is_empty():
-            return int(shrunk.lower_bound)
+            return shrunk.lower_bound
         return None
 
 
@@ -399,7 +394,7 @@ class IntervalUnion:
     The interval union abstraction
     """
 
-    def __init__(self, intervals: Union["Interval", tuple, list]):
+    def __init__(self, intervals: Interval | tuple | list):
         """
         Constructor of the object
 
@@ -488,7 +483,7 @@ class IntervalUnion:
         """
         return any(interval.contains(value) for interval in self.intervals)
 
-    def intersection(self, other: "Interval | IntervalUnion") -> "IntervalUnion":
+    def intersection(self, other: Interval | IntervalUnion) -> IntervalUnion:
         """
         Returns the intersection of two intervals
 
@@ -521,7 +516,7 @@ class IntervalUnion:
 
         return any(interval.integer() for interval in self.intervals)
 
-    def shrink_to_integers(self) -> "IntervalUnion":
+    def shrink_to_integers(self) -> IntervalUnion:
         """
         Shrinking the interval to integer boundaries
 
@@ -550,7 +545,7 @@ class IntervalUnion:
             return True
         return all(interval.is_empty() for interval in self.intervals)
 
-    def __add__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __add__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The addition operator
 
@@ -560,16 +555,16 @@ class IntervalUnion:
         Returns:
             IntervalUnion: the sum
         """
-        if not isinstance(other, IntervalUnion):
+        if not isinstance(other, (IntervalUnion,)):
             return IntervalUnion([interval + other for interval in self.intervals])
 
-        intervals: list["Interval"] = []
+        intervals = []
         for int0 in self.intervals:
             intervals.extend(int0 + int1 for int1 in other.intervals)
 
         return IntervalUnion(intervals)
 
-    def __radd__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __radd__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The right hand addition
 
@@ -581,7 +576,7 @@ class IntervalUnion:
         """
         return self + other
 
-    def __sub__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __sub__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The subtraction operator
 
@@ -591,7 +586,7 @@ class IntervalUnion:
         Returns:
             IntervalUnion: the difference
         """
-        if not isinstance(other, IntervalUnion):
+        if not isinstance(other, (IntervalUnion,)):
             return IntervalUnion([interval - other for interval in self.intervals])
 
         intervals = []
@@ -601,7 +596,7 @@ class IntervalUnion:
 
         return IntervalUnion(intervals)
 
-    def __rsub__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __rsub__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The right hand subtraction
 
@@ -613,7 +608,7 @@ class IntervalUnion:
         """
         return -1 * self + other
 
-    def __mul__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __mul__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The multiplication operator
 
@@ -634,7 +629,7 @@ class IntervalUnion:
 
         return IntervalUnion(intervals)
 
-    def __rmul__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __rmul__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The right hand multiplication operator
 
@@ -646,7 +641,7 @@ class IntervalUnion:
         """
         return self.__mul__(other)
 
-    def __truediv__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __truediv__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The division operator
 
@@ -678,7 +673,7 @@ class IntervalUnion:
 
         return IntervalUnion(intervals)
 
-    def __rtruediv__(self, other: "int | float | Interval | IntervalUnion") -> "IntervalUnion":
+    def __rtruediv__(self, other: int | float | Interval | IntervalUnion) -> IntervalUnion:
         """
         The right hand division operator
 
@@ -688,7 +683,7 @@ class IntervalUnion:
         Returns:
             IntervalUnion: the ratio
         """
-        if not isinstance(other, Interval | IntervalUnion):
+        if not isinstance(other, (Interval, IntervalUnion)):
             other = Interval(other, other)
 
         if not isinstance(other, IntervalUnion):
@@ -696,7 +691,7 @@ class IntervalUnion:
 
         return other / self
 
-    def __neg__(self) -> "IntervalUnion":
+    def __neg__(self) -> IntervalUnion:
         """
         The negation operator
 
@@ -734,11 +729,7 @@ class IntervalUnion:
         if len(self.intervals) != len(other.intervals):
             return False
 
-        for int0, int1 in zip(self.intervals, other.intervals, strict=False):
-            if int0 != int1:
-                return False
-
-        return True
+        return all(int0 == int1 for int0, int1 in zip(self.intervals, other.intervals, strict=True))
 
     def __ne__(self, other: object) -> bool:
         """
@@ -752,7 +743,7 @@ class IntervalUnion:
         """
         return not self.__eq__(other)
 
-    def __pow__(self, other: float | int) -> "IntervalUnion":
+    def __pow__(self, other: float | int) -> IntervalUnion:
         """
         The power operation on the interval union
 

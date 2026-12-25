@@ -3,13 +3,15 @@ This module implements a symbolic expression abstraction for the
 ease of handling symbolic formulas
 """
 
-from typing import TYPE_CHECKING
+from __future__ import annotations
 
-from ..core import safe_eval
-from ._interval import sqrt
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ._interval import Interval, IntervalUnion
+
+from ..core import safe_eval
+from ._interval import sqrt
 
 __all__ = ["Expression"]
 
@@ -39,7 +41,7 @@ class Expression:
         self.expression = expression
         self.symbols = symbols
 
-    def evaluate(self, subs: dict) -> float | int | "Interval" | "IntervalUnion":
+    def evaluate(self, subs: dict) -> float | int | Interval | IntervalUnion:
         """
         Evaluates the expression
 

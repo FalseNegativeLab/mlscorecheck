@@ -2,6 +2,8 @@
 This module implements the tests for the STARE retina vessel segmentation dataset
 """
 
+from __future__ import annotations
+
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
 from ...binary import (
@@ -11,11 +13,11 @@ from ...binary import (
 )
 
 __all__ = [
-    "check_stare_vessel_image",
+    "_filter_stare",
     "check_stare_vessel_aggregated",
     "check_stare_vessel_aggregated_mos",
     "check_stare_vessel_aggregated_som",
-    "_filter_stare",
+    "check_stare_vessel_image",
 ]
 
 
@@ -38,12 +40,12 @@ def _filter_stare(data: dict, imageset: str | list, annotator: str) -> list:
 
 
 def check_stare_vessel_aggregated_mos(
-    imageset: str | list,
+    imageset,
+    annotator: str,
     scores: dict,
-    eps: float,
+    eps,
     *,
-    annotator: str = "ah",
-    testset_score_bounds: dict | None = None,
+    score_bounds: dict | None = None,
     solver_name: str | None = None,
     timeout: int | None = None,
     verbosity: int = 1,
@@ -79,20 +81,19 @@ def check_stare_vessel_aggregated_mos(
         dict: A dictionary containing the results of the consistency check. The dictionary
         includes the following keys:
 
-        - ``'inconsistency'``:
-            A boolean flag indicating whether the set of feasible true
-            positive (tp) and true negative (tn) pairs is empty. If True,
-            it indicates that the provided scores are not consistent with the experiment.
-        - ``'lp_status'``:
-            The status of the lp solver.
-        - ``'lp_configuration_scores_match'``:
-            A flag indicating if the scores from the lp configuration match the scores
-            provided.
-        - ``'lp_configuration_bounds_match'``:
-            Indicates if the specified bounds match the actual figures.
-        - ``'lp_configuration'``:
-            Contains the actual configuration of the linear programming solver.
-
+            - ``'inconsistency'``:
+                A boolean flag indicating whether the set of feasible true
+                positive (tp) and true negative (tn) pairs is empty. If True,
+                it indicates that the provided scores are not consistent with the experiment.
+            - ``'lp_status'``:
+                The status of the lp solver.
+            - ``'lp_configuration_scores_match'``:
+                A flag indicating if the scores from the lp configuration match the scores
+                provided.
+            - ``'lp_configuration_bounds_match'``:
+                Indicates if the specified bounds match the actual figures.
+            - ``'lp_configuration'``:
+                Contains the actual configuration of the linear programming solver.
     """
     data = get_experiment("retina.stare")
 
@@ -111,7 +112,11 @@ def check_stare_vessel_aggregated_mos(
 
 
 def check_stare_vessel_aggregated_som(
-    imageset: str | list, annotator: str, scores: dict, eps: float | dict, numerical_tolerance: float = NUMERICAL_TOLERANCE
+    imageset: str | list,
+    annotator: str,
+    scores: dict,
+    eps: float | dict,
+    numerical_tolerance: float = NUMERICAL_TOLERANCE,
 ) -> dict:
     """
     Tests the consistency of scores calculated on the STARE dataset using

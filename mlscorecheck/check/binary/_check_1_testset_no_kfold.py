@@ -3,6 +3,8 @@ This module implements the top level check function for
 scores calculated from one single confusion matrix.
 """
 
+from __future__ import annotations
+
 import warnings
 
 from ...core import NUMERICAL_TOLERANCE, logger
@@ -117,9 +119,6 @@ def check_1_testset_no_kfold(
     if "name" in testset:
         p = dataset_statistics[testset["name"]]["p"]
         n = dataset_statistics[testset["name"]]["n"]
-
-    if p is None or n is None:
-        raise ValueError("Testset must have valid p and n values")
 
     logger.info(
         "calling the score check with scores %s, uncertainty %s, p %d and n %d",

@@ -2,6 +2,8 @@
 This module implements the rounding of scores
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 __all__ = ["round_scores"]

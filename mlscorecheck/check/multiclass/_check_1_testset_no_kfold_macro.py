@@ -3,6 +3,8 @@ This module implements the consistency testing for multiclass macro averages
 supposing one evaluation set
 """
 
+from __future__ import annotations
+
 from ...aggregated import transform_multiclass_fold_to_binary
 from ...core import NUMERICAL_TOLERANCE
 from ..binary import check_1_dataset_known_folds_mos

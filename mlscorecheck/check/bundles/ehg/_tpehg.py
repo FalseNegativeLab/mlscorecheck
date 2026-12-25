@@ -2,6 +2,8 @@
 Test functions for the EHG problem
 """
 
+from __future__ import annotations
+
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
 from ...binary import check_1_dataset_unknown_folds_mos

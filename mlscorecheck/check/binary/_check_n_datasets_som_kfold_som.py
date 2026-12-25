@@ -4,6 +4,8 @@ scores calculated by the score-of-means aggregation
 in a kfold scenario on multiple datasets.
 """
 
+from __future__ import annotations
+
 import copy
 
 from ...aggregated import Experiment

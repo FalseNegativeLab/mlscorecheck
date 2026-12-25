@@ -3,7 +3,7 @@ This module provides a high level interface to the underlying aggregated
 calculation structures
 """
 
-import pulp as pl
+from __future__ import annotations
 
 from ..core import (
     NUMERICAL_TOLERANCE,
@@ -14,19 +14,17 @@ from ..core import (
 from ..individual import resolve_aliases_and_complements
 from ._experiment import Experiment
 from ._linear_programming import solve
+from ._solvers import get_solver
 from ._utils import aggregated_scores, compare_scores
 
 __all__ = ["check_aggregated_scores"]
 
-solvers = pl.listSolvers(onlyAvailable=True)
-PREFERRED_SOLVER = "PULP_CBC_CMD" if "PULP_CBC_CMD" in solvers else solvers[0]
-
 
 def check_aggregated_scores(
+    *,
     experiment: dict,
     scores: dict,
-    eps: float | dict,
-    *,
+    eps,
     solver_name: str | None = None,
     timeout: int | None = None,
     verbosity: int = 1,
@@ -71,10 +69,10 @@ def check_aggregated_scores(
             "message": "no scores suitable for aggregated consistency checks",
         }
 
-    experiment_obj = Experiment(**experiment) if isinstance(experiment, dict) else experiment
+    experiment = Experiment(**experiment) if isinstance(experiment, dict) else experiment
 
-    if experiment_obj.aggregation == "som" and any(
-        evaluation.aggregation == "mos" for evaluation in experiment_obj.evaluations
+    if experiment.aggregation == "som" and any(
+        evaluation.aggregation == "mos" for evaluation in experiment.evaluations
     ):
         raise ValueError(
             "experiment level MoS aggregation with dataset level SoM "
@@ -82,20 +80,11 @@ def check_aggregated_scores(
             "interface."
         )
 
-    solver_name = (
-        PREFERRED_SOLVER if solver_name is None or solver_name not in solvers else solver_name
-    )
+    solver = get_solver(solver_name, timeout=timeout, verbosity=verbosity)
 
-    solver = pl.getSolver(
-        solver_name,
-        timeLimit=timeout,
-        msg=verbosity,
-        options=["RandomS 1", "RandomC 1", "randomS 1", "randomC 1"],
-    )
+    result = solve(experiment, scores, eps, solver)
 
-    result = solve(experiment_obj, scores, eps, solver)
-
-    populated = experiment_obj.populate(result)
+    populated = experiment.populate(result)
     populated.calculate_scores(score_subset=list(scores.keys()))
     configuration_details = populated.check_bounds()
 

@@ -34,9 +34,7 @@ def test_round_scores():
     """
 
     assert round_scores({"dummy": 0.12345}) == {"dummy": 0.12345}
-    assert round_scores({"dummy": 0.12345}, rounding_decimals=2)["dummy"] == np.round(
-        0.12345, 2
-    )
+    assert round_scores({"dummy": 0.12345}, rounding_decimals=2)["dummy"] == np.round(0.12345, 2)
 
 
 def test_calculate_all_scores():

@@ -2,12 +2,14 @@
 This module implements some utilities used by each data abstraction
 """
 
+from __future__ import annotations
+
 import random
 import string
 
 import numpy as np
 
-__all__ = ["random_identifier", "check_bounds", "compare_scores", "aggregated_scores"]
+__all__ = ["aggregated_scores", "check_bounds", "compare_scores", "random_identifier"]
 
 aggregated_scores = ["acc", "sens", "spec", "bacc"]
 
@@ -55,11 +57,11 @@ def check_bounds(scores: dict, bounds: dict | None = None, tolerance: float = 1e
 
 
 def compare_scores(
-    scores0: dict, 
-    scores1: dict, 
-    eps: float | dict, 
-    subset: list | None = None, 
-    tolerance: float = 1e-5
+    scores0: dict,
+    scores1: dict,
+    eps: float | dict,
+    subset: list | None = None,
+    tolerance: float = 1e-5,
 ) -> bool:
     """
     Compares two sets of scores

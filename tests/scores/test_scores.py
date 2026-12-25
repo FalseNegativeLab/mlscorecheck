@@ -20,21 +20,15 @@ functions_standardized = score_functions_standardized_with_complements
 scores = score_specifications
 aliases = score_function_aliases
 
-short_formula_scores = {
-    key: score for key, score in scores.items() if "args_short" in score
-}
-complement_scores = {
-    key: score for key, score in scores.items() if "complement" in score
-}
+short_formula_scores = {key: score for key, score in scores.items() if "args_short" in score}
+complement_scores = {key: score for key, score in scores.items() if "complement" in score}
 
 evaluation, problem = generate_1_problem(random_state=5, add_complements=True)
 evaluation["beta_positive"] = 2
 evaluation["beta_negative"] = 2
 
 for key in scores:
-    evaluation[key] = functions[key](
-        **{arg: evaluation[arg] for arg in scores[key]["args"]}
-    )
+    evaluation[key] = functions[key](**{arg: evaluation[arg] for arg in scores[key]["args"]})
 
 for key, val in aliases.items():
     evaluation[key] = evaluation[val]

@@ -4,6 +4,8 @@ scores calculated by the score-of-means aggregation
 over multiple testsets (with no kfold).
 """
 
+from __future__ import annotations
+
 from ...aggregated import Dataset, Experiment
 from ...core import NUMERICAL_TOLERANCE
 from ...individual import check_scores_tptn_pairs, translate_metadata

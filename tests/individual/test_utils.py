@@ -28,17 +28,18 @@ def test_translate_metadata():
     Testing the metadata translation
     """
 
-    result = translate_metadata({'n_negative': 10, 'n_minority': 5})
+    result = translate_metadata({"n_negative": 10, "n_minority": 5})
 
     assert len(result) == 2
-    assert 'n' in result
-    assert 'p' in result
+    assert "n" in result
+    assert "p" in result
 
     result = translate_metadata([1, 2, 3])
 
     assert result == [1, 2, 3]
 
     assert translate_metadata(1) == 1
+
 
 def test_resolve_aliases_and_complements():
     """
@@ -101,9 +102,5 @@ def test_unify_results():
     assert unify_results([None, None]) is None
     assert unify_results([2, None]) == [2]
     assert unify_results([Interval(2, 3)]) == IntervalUnion([Interval(2, 3)])
-    assert unify_results([IntervalUnion([Interval(2, 3)])]) == IntervalUnion(
-        [Interval(2, 3)]
-    )
-    assert unify_results([Interval(2, 3), 5]) == IntervalUnion(
-        [Interval(2, 3), Interval(5, 5)]
-    )
+    assert unify_results([IntervalUnion([Interval(2, 3)])]) == IntervalUnion([Interval(2, 3)])
+    assert unify_results([Interval(2, 3), 5]) == IntervalUnion([Interval(2, 3), Interval(5, 5)])

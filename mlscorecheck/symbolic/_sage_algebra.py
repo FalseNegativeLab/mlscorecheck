@@ -5,10 +5,13 @@ Sage works only on Linux and MacOS, also requires some preparation there,
 so the sage-related codes are excluded from the coverage report.
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 __all__ = ["SageAlgebra"]
 
 import importlib
-from typing import Any
 
 from ._algebra import Algebra
 
@@ -122,7 +125,7 @@ class SageAlgebra(Algebra):  # pragma: no cover
         Returns:
             list: the list of arguments
         """
-        return list(expression.args())  # pragma: no cover
+        return set(expression.args())  # pragma: no cover
 
     def is_trivial(self, expression: Any) -> bool:  # pragma: no cover
         """
@@ -209,7 +212,7 @@ class SageAlgebra(Algebra):  # pragma: no cover
         Returns:
             list: the operands
         """
-        return list(expression.operands())  # pragma: no cover
+        return tuple(expression.operands())  # pragma: no cover
 
     def free_symbols(self, expression: Any) -> list:  # pragma: no cover
         """

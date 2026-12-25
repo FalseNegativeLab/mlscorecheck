@@ -2,4 +2,6 @@
 This module brings together all test bundles
 """
 
-from . import ehg, retina, skinlesion
+from . import retina
+from . import skinlesion
+from . import ehg

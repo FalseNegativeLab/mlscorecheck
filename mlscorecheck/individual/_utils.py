@@ -2,8 +2,9 @@
 This module implements the main check functionality for individual scores
 """
 
+from __future__ import annotations
+
 import itertools
-from typing import Any
 
 import numpy as np
 
@@ -21,11 +22,11 @@ from ._pair_solutions import solution_specifications
 __all__ = [
     "create_intervals",
     "create_problems_2",
-    "resolve_aliases_and_complements",
     "is_less_than_zero",
     "is_zero",
-    "unify_results",
+    "resolve_aliases_and_complements",
     "translate_metadata",
+    "unify_results",
 ]
 
 solutions = solution_specifications
@@ -50,7 +51,7 @@ def translate_metadata(original: dict | list) -> dict | list:
     """
 
     if isinstance(original, dict):
-        result: Any = {}
+        result = {}
         for key, val in original.items():
             if isinstance(val, dict):
                 result[key] = translate_metadata(val)
@@ -97,9 +98,7 @@ def resolve_aliases_and_complements(scores: dict) -> dict:
 
 
 def create_intervals(
-    scores: dict, 
-    eps: float | dict, 
-    numerical_tolerance: float = NUMERICAL_TOLERANCE
+    scores: dict, eps: float | dict, numerical_tolerance: float = NUMERICAL_TOLERANCE
 ) -> dict:
     """
     Turns the scores into intervals using the uncertainty specifications,
@@ -156,7 +155,7 @@ def create_problems_2(scores: list) -> list:
         list(tuple): all possible triplets of the form (base0, base1, target)
     """
     bases = list(itertools.combinations(scores, 2))
-    problems: list = []
+    problems = []
     for base0, base1 in bases:
         problems.extend((base0, base1, score) for score in scores if score not in {base0, base1})
 
@@ -173,10 +172,10 @@ def is_less_than_zero(value: float | int | Interval | IntervalUnion) -> bool:
     Returns:
         bool: True if the parameter is less than zero, False otherwise
     """
-    if not isinstance(value, Interval | IntervalUnion):
-        return bool(value < 0)
+    if not isinstance(value, (Interval, IntervalUnion)):
+        return value < 0
     if isinstance(value, Interval):
-        return bool(value.upper_bound < 0)
+        return value.upper_bound < 0
     return all(interval.upper_bound < 0 for interval in value.intervals)
 
 
@@ -191,8 +190,8 @@ def is_zero(value: float | int | Interval | IntervalUnion, tolerance: float = 1e
     Returns:
         bool: True if the parameter is zero, False otherwise
     """
-    if not isinstance(value, Interval | IntervalUnion):
-        return bool(abs(value) < tolerance)
+    if not isinstance(value, (Interval, IntervalUnion)):
+        return abs(value) < tolerance
     return value.contains(0.0)
 
 
@@ -211,7 +210,7 @@ def unify_results(value_list: list) -> list | IntervalUnion | None:
         return None
     if all(value is None for value in value_list):
         return None
-    if not any(isinstance(value, Interval | IntervalUnion) for value in value_list):
+    if not any(isinstance(value, (Interval, IntervalUnion)) for value in value_list):
         return [value for value in value_list if value is not None]
 
     intervals = []

@@ -28,19 +28,15 @@ def test_add_bounds():
     """
 
     problem = pl.LpProblem("dummy")
-    problem = add_bounds(
-        problem, {"tn": pl.LpVariable("tn")}, {"tn": (0, 10)}, label="tn"
-    )
-    assert len(problem.constraints) == 2
+    problem = add_bounds(problem, {"tn": problem.add_variable("tn")}, {"tn": (0, 10)}, label="tn")
+    assert problem.numConstraints() == 2
+
+    problem = pl.LpProblem("dummy")
+    problem = add_bounds(problem, {"tn": problem.add_variable("tn")}, {"tn": (0, None)}, label="tn")
+    assert problem.numConstraints() == 1
 
     problem = pl.LpProblem("dummy")
     problem = add_bounds(
-        problem, {"tn": pl.LpVariable("tn")}, {"tn": (0, None)}, label="tn"
+        problem, {"tn": problem.add_variable("tn")}, {"tn": (None, 10)}, label="tn"
     )
-    assert len(problem.constraints) == 1
-
-    problem = pl.LpProblem("dummy")
-    problem = add_bounds(
-        problem, {"tn": pl.LpVariable("tn")}, {"tn": (None, 10)}, label="tn"
-    )
-    assert len(problem.constraints) == 1
+    assert problem.numConstraints() == 1

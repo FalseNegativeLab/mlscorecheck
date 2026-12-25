@@ -2,9 +2,11 @@
 This module implements the functionalities for enumerating fold configurations
 """
 
+from __future__ import annotations
+
 import copy
 import itertools
-from typing import Generator
+from collections.abc import Generator, Iterator
 
 import numpy as np
 
@@ -13,17 +15,17 @@ from ..experiments import dataset_statistics
 from ._utils import random_identifier
 
 __all__ = [
-    "integer_partitioning_generator",
-    "all_integer_partitioning_generator",
-    "fold_partitioning_generator",
-    "determine_min_max_p",
-    "kfolds_generator",
-    "repeated_kfolds_generator",
-    "experiment_kfolds_generator",
     "_check_specification_and_determine_p_n",
-    "multiclass_fold_partitioning_generator_22",
+    "all_integer_partitioning_generator",
+    "determine_min_max_p",
+    "experiment_kfolds_generator",
+    "fold_partitioning_generator",
+    "integer_partitioning_generator",
+    "kfolds_generator",
     "multiclass_fold_partitioning_generator_2n",
+    "multiclass_fold_partitioning_generator_22",
     "multiclass_fold_partitioning_generator_kn",
+    "repeated_kfolds_generator",
 ]
 
 
@@ -76,7 +78,9 @@ def integer_partitioning_generator(n: int, m: int) -> Generator[list, None, None
         x[m] = n - s[m - 1]
 
 
-def all_integer_partitioning_generator(n: int, k: int, non_zero: bool, max_count: int) -> Generator[list, None, None]:  # pylint: disable=invalid-name
+def all_integer_partitioning_generator(
+    n: int, k: int, non_zero: bool, max_count: int
+) -> Generator[list, None, None]:  # pylint: disable=invalid-name
     """
     Generate all integer partitioning of n to k parts (including 0 parts)
 
@@ -118,15 +122,8 @@ def not_enough_diverse_folds(p_values: list, n_values: list) -> bool:
 
 
 def determine_min_max_p(
-    *, 
-    p: int, 
-    n: int, 
-    k_a: int, 
-    k_b: int, 
-    c_a: int, 
-    p_non_zero: int, 
-    n_non_zero: int
-) -> tuple[int, int]:
+    *, p: int, n: int, k_a: int, k_b: int, c_a: int, p_non_zero: int, n_non_zero: int
+) -> tuple[int, int]:  # pylint: disable=too-many-locals
     """
     Determines the minimum and maximum number of positives that can appear in folds
     of type A
@@ -154,14 +151,8 @@ def determine_min_max_p(
 
 
 def fold_partitioning_generator(
-    *, 
-    p: int, 
-    n: int, 
-    k: int, 
-    p_non_zero: bool = True, 
-    n_non_zero: bool = True, 
-    p_min: int = -1
-) -> Generator[tuple[list, list], None, None]:
+    *, p: int, n: int, k: int, p_non_zero: bool = True, n_non_zero: bool = True, p_min: int = -1
+) -> Generator[tuple[list, list], None, None]:  # pylint: disable=invalid-name,too-many-locals
     """
     Generates the fold partitioning
 
@@ -255,9 +246,7 @@ def _check_specification_and_determine_p_n(dataset: dict, folding: dict) -> tupl
 
 
 def kfolds_generator(
-    evaluation: dict, 
-    available_scores: list, 
-    repeat_idx: int = 0
+    evaluation: dict, available_scores: list, repeat_idx: int = 0
 ) -> Generator[list[dict], None, None]:
     """
     Generates the fold configurations
@@ -273,13 +262,9 @@ def kfolds_generator(
     Yields:
         list(dict): the list of fold specifications
     """
-    dataset = evaluation.get("dataset")
-    folding = evaluation.get("folding")
-
-    if dataset is None or folding is None:
-        raise ValueError("Evaluation must have dataset and folding specifications")
-
-    p, n = _check_specification_and_determine_p_n(dataset, folding)
+    p, n = _check_specification_and_determine_p_n(
+        evaluation.get("dataset"), evaluation.get("folding")
+    )
 
     p_zero = False
     n_zero = False
@@ -292,9 +277,9 @@ def kfolds_generator(
         logger.info("spec and bacc not among the reported scores, n=0 folds are also considered")
 
     if evaluation["dataset"].get("dataset_name") is not None:
-        evaluation["dataset"][
-            "identifier"
-        ] = f"{evaluation['dataset']['dataset_name']}_{random_identifier(3)}"
+        evaluation["dataset"]["identifier"] = (
+            f"{evaluation['dataset']['dataset_name']}_{random_identifier(3)}"
+        )
     else:
         evaluation["dataset"]["identifier"] = random_identifier(6)
 
@@ -313,13 +298,12 @@ def kfolds_generator(
                 "n": n_,
                 "identifier": f"{evaluation['dataset']['identifier']}_f{idx}_k{jdx}_r{repeat_idx}",
             }
-            for idx, (p_, n_) in enumerate(zip(p_vals, n_vals, strict=False))
+            for idx, (p_, n_) in enumerate(zip(p_vals, n_vals, strict=True))
         ]
 
 
 def repeated_kfolds_generator(
-    evaluation: dict, 
-    available_scores: list
+    evaluation: dict, available_scores: list
 ) -> Generator[dict, None, None]:
     """
     Generates the evaluation variations
@@ -356,8 +340,7 @@ def repeated_kfolds_generator(
 
 
 def experiment_kfolds_generator(
-    experiment: dict, 
-    available_scores: list
+    experiment: dict, available_scores: list
 ) -> Generator[dict, None, None]:
     """
     Generates the experiment variations
@@ -385,9 +368,7 @@ def experiment_kfolds_generator(
 
 
 def multiclass_fold_partitioning_generator_22(
-    n0: int, 
-    n1: int, 
-    c0: int
+    n0: int, n1: int, c0: int
 ) -> Generator[dict, None, None]:
     """
     Generates the configurations for two folds of cardinalities n0 and n1 and two
@@ -406,9 +387,6 @@ def multiclass_fold_partitioning_generator_22(
 
     for c_00 in range(lower_bound, upper_bound + 1):
         yield {0: (c_00, n0 - c_00), 1: (c0 - c_00, n1 - c0 + c_00)}
-
-
-from typing import Iterator
 
 
 def multiclass_fold_partitioning_generator_2n(n0: int, n1: int, cs: list) -> Iterator[dict]:

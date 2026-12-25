@@ -2,6 +2,8 @@
 This module implements an abstraction for an experiment
 """
 
+from __future__ import annotations
+
 import pulp as pl
 
 from ..core import NUMERICAL_TOLERANCE, dict_mean, init_random_state, round_scores
@@ -46,7 +48,7 @@ class Experiment:
             "n": sum(evaluation.figures["n"] for evaluation in self.evaluations),
         }
 
-        self.scores: dict | None = None
+        self.scores = None
 
     def to_dict(self) -> dict:
         """
@@ -62,10 +64,8 @@ class Experiment:
         }
 
     def sample_figures(
-        self, 
-        random_state: int | None = None, 
-        score_subset: list | None = None
-    ) -> "Experiment":
+        self, random_state: int | None = None, score_subset: list | None = None
+    ) -> Experiment:
         """
         Samples the ``tp`` and ``tn`` figures
 
@@ -117,16 +117,7 @@ class Experiment:
         if self.aggregation == "som":
             self.scores = calculate_scores_for_lp(self.figures, score_subset=score_subset)
         elif self.aggregation == "mos":
-            self.scores = dict_mean(
-                [
-                    evaluation.scores
-                    for evaluation in self.evaluations
-                    if evaluation.scores is not None
-                ]
-            )
-
-        if self.scores is None:
-            return {}
+            self.scores = dict_mean([evaluation.scores for evaluation in self.evaluations])
 
         return (
             self.scores
@@ -156,17 +147,16 @@ class Experiment:
         self.calculate_scores(score_subset=score_subset)
 
         for evaluation in self.evaluations:
-            if evaluation.scores is not None and self.dataset_score_bounds is not None:
-                add_bounds(
-                    lp_problem,
-                    evaluation.scores,
-                    self.dataset_score_bounds,
-                    evaluation.dataset.identifier,
-                )
+            add_bounds(
+                lp_problem,
+                evaluation.scores,
+                self.dataset_score_bounds,
+                evaluation.dataset.identifier,
+            )
 
         return lp_problem
 
-    def populate(self, lp_problem: pl.LpProblem) -> "Experiment":
+    def populate(self, lp_problem: pl.LpProblem) -> Experiment:
         """
         Populates the evaluation with the figures in the solved linear programming problem
 
@@ -193,25 +183,20 @@ class Experiment:
                     indicating the overall results
         """
 
-        results: dict = {"evaluations": []}
+        results = {"evaluations": []}
         for evaluation in self.evaluations:
-            tmp: dict = {
+            tmp = {
                 "folds": evaluation.check_bounds(numerical_tolerance),
                 "scores": evaluation.scores,
                 "score_bounds": self.dataset_score_bounds,
             }
-            if self.dataset_score_bounds is not None and evaluation.scores is not None:
+            if self.dataset_score_bounds is not None:
                 tmp["bounds_flag"] = check_bounds(
                     evaluation.scores, self.dataset_score_bounds, numerical_tolerance
                 )
-                if tmp["folds"] is not None and isinstance(tmp["folds"], dict):
-                    tmp["bounds_flag"] = tmp["bounds_flag"] and tmp["folds"].get(
-                        "bounds_flag", True
-                    )
+                tmp["bounds_flag"] = tmp["bounds_flag"] and tmp["folds"]["bounds_flag"]
             else:
-                tmp["bounds_flag"] = (
-                    tmp["folds"].get("bounds_flag", True) if tmp["folds"] is not None else True
-                )
+                tmp["bounds_flag"] = tmp["folds"]
             results["evaluations"].append(tmp)
 
         results["bounds_flag"] = all(

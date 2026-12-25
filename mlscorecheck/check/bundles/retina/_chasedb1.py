@@ -2,6 +2,8 @@
 This module implements the tests for the CHASE_DB1 retina vessel segmentation dataset
 """
 
+from __future__ import annotations
+
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
 from ...binary import (
@@ -11,11 +13,11 @@ from ...binary import (
 )
 
 __all__ = [
-    "check_chasedb1_vessel_image",
+    "_filter_chasedb1",
     "check_chasedb1_vessel_aggregated",
     "check_chasedb1_vessel_aggregated_mos",
     "check_chasedb1_vessel_aggregated_som",
-    "_filter_chasedb1",
+    "check_chasedb1_vessel_image",
 ]
 
 
@@ -107,7 +109,11 @@ def check_chasedb1_vessel_aggregated_mos(
 
 
 def check_chasedb1_vessel_aggregated_som(
-    imageset: str | list, annotator: str, scores: dict, eps: float | dict, numerical_tolerance: float = NUMERICAL_TOLERANCE
+    imageset: str | list,
+    annotator: str,
+    scores: dict,
+    eps: float | dict,
+    numerical_tolerance: float = NUMERICAL_TOLERANCE,
 ) -> dict:
     """
     Tests the consistency of scores calculated on the CHASEDB1 dataset using

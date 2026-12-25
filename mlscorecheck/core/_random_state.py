@@ -2,6 +2,8 @@
 This module implements some functionalities related to random states
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 __all__ = ["init_random_state"]

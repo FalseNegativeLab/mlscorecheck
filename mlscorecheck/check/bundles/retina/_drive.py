@@ -3,7 +3,7 @@ This module implements the test suit for the retina vessel
 segmentation drive dataset
 """
 
-from typing import Any
+from __future__ import annotations
 
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
@@ -14,12 +14,12 @@ from ...binary import (
 )
 
 __all__ = [
+    "_filter_drive",
+    "check_drive_vessel_aggregated",
     "check_drive_vessel_aggregated_mos_assumption",
     "check_drive_vessel_aggregated_som_assumption",
-    "check_drive_vessel_aggregated",
-    "check_drive_vessel_image_assumption",
     "check_drive_vessel_image",
-    "_filter_drive",
+    "check_drive_vessel_image_assumption",
 ]
 
 
@@ -241,7 +241,7 @@ def check_drive_vessel_image_assumption(
             The evidence for satisfying the consistency constraints.
 
     """
-    images: Any = get_experiment("retina.drive")
+    images = get_experiment("retina.drive")
     testset = [
         image
         for image in images[(annotator, assumption)]["train"]["images"]

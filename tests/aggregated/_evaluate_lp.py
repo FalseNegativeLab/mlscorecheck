@@ -12,8 +12,8 @@ __all__ = ["evaluate_timeout"]
 
 
 def evaluate_timeout(
-    result: pl.LpProblem, problem: Experiment, scores: dict, eps, score_subset: list[str]
-) -> None:
+    result: pl.LpProblem, problem: Experiment, scores: dict, eps, score_subset: list
+):
     """
     Evaluate the stopped or succeeded tests
 
@@ -30,4 +30,4 @@ def evaluate_timeout(
         assert compare_scores(scores, populated.calculate_scores(), eps, score_subset)
         assert populated.check_bounds()["bounds_flag"] is True
     elif result.status == 0:
-        warnings.warn("test timed out")
+        warnings.warn("test timed out", stacklevel=2)

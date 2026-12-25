@@ -3,8 +3,10 @@ This module implements the checking of scores with possible
 tp and tn combinations.
 """
 
+from __future__ import annotations
+
 import copy
-from typing import Any, Callable
+from collections.abc import Callable
 
 from ..core import NUMERICAL_TOLERANCE, logger, update_uncertainty
 from ._interval import Interval, IntervalUnion
@@ -13,9 +15,9 @@ from ._tptn_solution_bundles import is_applicable_tptn, sens_tp, spec_tn, tptn_s
 from ._utils import create_intervals, resolve_aliases_and_complements
 
 __all__ = [
-    "check_scores_tptn_pairs",
-    "_check_scores_tptn_pairs",
     "_check_scores_tptn_intervals",
+    "_check_scores_tptn_pairs",
+    "check_scores_tptn_pairs",
 ]
 
 preferred_order = [
@@ -45,7 +47,13 @@ preferred_order = [
 
 
 def iterate_tptn(
-    *, score: str, score_value: float, valid_pairs: dict, sol_fun: Callable, params: dict, iterate_by: str
+    *,
+    score: str,
+    score_value: float,
+    valid_pairs: dict,
+    sol_fun: Callable,
+    params: dict,
+    iterate_by: str,
 ) -> dict:
     """
     Iterate through the potential values of tp or tn and construct feasible pairs
@@ -83,7 +91,7 @@ def iterate_tptn(
     return results
 
 
-def update_sens(p: int, valid_pairs: dict, score_int: "Interval", solve_for: str) -> dict:
+def update_sens(p: int, valid_pairs: dict, score_int: Interval, solve_for: str) -> dict:
     """
     Update sensitivity intervals
 
@@ -110,7 +118,9 @@ def update_sens(p: int, valid_pairs: dict, score_int: "Interval", solve_for: str
     return valid_pairs
 
 
-def update_spec(n: int, valid_pairs: dict, score_int: Interval | IntervalUnion, solve_for: str) -> dict:
+def update_spec(
+    n: int, valid_pairs: dict, score_int: Interval | IntervalUnion, solve_for: str
+) -> dict:
     """
     Update specificity intervals
 
@@ -322,7 +332,9 @@ def check_any_zero_division(sols: list) -> bool:
     return any(sol.get("message") == "zero division" for sol in sols)
 
 
-def update_tptn(tp: Interval | IntervalUnion, tn: Interval | IntervalUnion, sols: list) -> tuple[Interval | IntervalUnion, Interval | IntervalUnion]:
+def update_tptn(
+    tp: Interval | IntervalUnion, tn: Interval | IntervalUnion, sols: list
+) -> tuple[Interval | IntervalUnion, Interval | IntervalUnion]:
     """
     Updates the tp and tn intervals based on the solutions
 
@@ -347,7 +359,12 @@ def update_tptn(tp: Interval | IntervalUnion, tn: Interval | IntervalUnion, sols
 
 
 def _check_scores_tptn_intervals(
-    p: int, n: int, scores: dict, eps: float | dict, *, numerical_tolerance: float = NUMERICAL_TOLERANCE
+    p: int,
+    n: int,
+    scores: dict,
+    eps: float | dict,
+    *,
+    numerical_tolerance: float = NUMERICAL_TOLERANCE,
 ) -> dict:
     """
     Check scores by iteratively reducing the set of feasible ``tp``, ``tn`` pairs.
@@ -386,37 +403,17 @@ def _check_scores_tptn_intervals(
     tp = Interval(0, p)
     tn = Interval(0, n)
 
-    # Add tp and tn to params if they are in the scores
-    if "tp" in scores:
-        params["tp"] = tp
-    if "tn" in scores:
-        params["tn"] = tn
-
     details = []
 
     score_names = list(scores.keys())
 
     for idx, score0 in enumerate(score_names):
         for score1 in score_names[idx + 1 :]:
-            # Skip if either score is not in params (basic scores like tp, tn should be in params)
-            if score0 not in params or score1 not in params:
-                continue
-
-            # Handle cases where params values don't have to_tuple method
-            try:
-                score0_val: Any = params[score0]
-                score1_val: Any = params[score1]
-                score0_interval = score0_val.to_tuple()
-                score1_interval = score1_val.to_tuple()
-            except AttributeError:
-                # If either doesn't have to_tuple, skip this pair for interval-based checks
-                continue
-
             detail = {
                 "base_score_0": score0,
                 "base_score_1": score1,
-                "base_score_0_interval": score0_interval,
-                "base_score_1_interval": score1_interval,
+                "base_score_0_interval": params[score0].to_tuple(),
+                "base_score_1_interval": params[score1].to_tuple(),
             }
 
             if tuple(sorted([score0, score1])) not in solution_specifications:

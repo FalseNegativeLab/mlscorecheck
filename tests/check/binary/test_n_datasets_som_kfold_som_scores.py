@@ -73,6 +73,4 @@ def test_exception():
     """
 
     with pytest.raises(ValueError):
-        check_n_datasets_som_kfold_som(
-            evaluations=[{"aggregation": "mos"}], scores={}, eps=1e-4
-        )
+        check_n_datasets_som_kfold_som(evaluations=[{"aggregation": "mos"}], scores={}, eps=1e-4)

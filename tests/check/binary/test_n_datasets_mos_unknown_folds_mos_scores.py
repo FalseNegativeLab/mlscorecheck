@@ -64,9 +64,7 @@ def generate_test_case(
         return_scores=True,
     )
 
-    n_experiments = estimate_n_experiments(
-        experiment["evaluations"], list(scores.keys())
-    )
+    n_experiments = estimate_n_experiments(experiment["evaluations"], list(scores.keys()))
 
     while n_experiments > 1000 or len(experiment["evaluations"]) == 1:
         experiment, scores = generate_experiment(
@@ -78,9 +76,7 @@ def generate_test_case(
             return_scores=True,
         )
 
-        n_experiments = estimate_n_experiments(
-            experiment["evaluations"], list(scores.keys())
-        )
+        n_experiments = estimate_n_experiments(experiment["evaluations"], list(scores.keys()))
     scores = {key: value for key, value in scores.items() if key in score_subset}
     return experiment, scores
 

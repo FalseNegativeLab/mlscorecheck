@@ -63,16 +63,16 @@ from ._scores_standardized import (
 )
 
 __all__ = [
-    "score_functions_with_solutions",
-    "score_functions_without_complements",
-    "score_functions_with_complements",
-    "score_functions_standardized_without_complements",
-    "score_functions_standardized_with_complements",
     "score_function_aliases",
     "score_function_complements",
-    "score_specifications",
     "score_functions_all",
     "score_functions_standardized_all",
+    "score_functions_standardized_with_complements",
+    "score_functions_standardized_without_complements",
+    "score_functions_with_complements",
+    "score_functions_with_solutions",
+    "score_functions_without_complements",
+    "score_specifications",
 ]
 
 # the score specifications

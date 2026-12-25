@@ -13,5 +13,5 @@ def test_evaluate_timeout():
     """
 
     with warnings.catch_warnings(record=True) as warn:
-        evaluate_timeout({'lp_status': 'timeout'}, False)
+        evaluate_timeout({"lp_status": "timeout"}, False)
         assert len(warn) == 1

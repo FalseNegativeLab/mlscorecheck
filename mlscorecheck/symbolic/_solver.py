@@ -2,6 +2,8 @@
 This module implements the problem solver
 """
 
+from __future__ import annotations
+
 from typing import Any
 
 from ..core import logger
@@ -11,10 +13,10 @@ from ._score_objects import Score
 
 __all__ = [
     "ProblemSolver",
-    "collect_denominators_and_bases",
     "_collect_denominators_and_bases",
-    "solve_order",
     "check_recurrent_solution",
+    "collect_denominators_and_bases",
+    "solve_order",
 ]
 
 
@@ -64,11 +66,11 @@ def collect_denominators_and_bases(expression: Any, algebra: Algebra) -> tuple[l
     Returns:
         list, list: the collected denominators and bases
     """
-    denoms: list = []
-    bases: list = []
+    denoms = []
+    bases = []
     _collect_denominators_and_bases(expression, denoms, bases, algebra, depth=0)
-    denom_dict: dict = {}
-    base_dict: dict = {}
+    denom_dict = {}
+    base_dict = {}
 
     for denom, depth in denoms:
         denom_str = str(denom)
@@ -132,12 +134,12 @@ def solve_order(score0: Score, score1: Score) -> tuple[Any, Any, str, str]:
 
     first_variable = None
     second_variable = None
-    if min_variable is not None and min_variable[0] == "tp":
+    if min_variable[0] == "tp":
         first_variable = symbols.tp
         second_variable = symbols.tn
         if min_variable[1] == 1:
             score0, score1 = score1, score0
-    elif min_variable is not None and min_variable[0] == "tn":
+    elif min_variable[0] == "tn":
         first_variable = symbols.tn
         second_variable = symbols.tp
         if min_variable[1] == 1:
@@ -181,11 +183,10 @@ class ProblemSolver:
         """
         self.score0 = score0
         self.score1 = score1
-        self.solutions: Any = None  # Can be None or list
-        self.denoms: Any = None  # Can be None or list
-        self.bases: Any = None  # Can be None or list
-        self.conditions: Any = None  # Can be None or list
-        self.str_solutions: Any = None  # Can be None or list
+        self.solutions = None
+        self.denoms = None
+        self.bases = None
+        self.conditions = None
         self.str_solutions = None
 
     def corner_case_solution(self, solution: dict) -> bool:
@@ -209,7 +210,7 @@ class ProblemSolver:
 
         return flag
 
-    def solve(self, **kwargs: dict) -> "ProblemSolver":
+    def solve(self, **kwargs: dict) -> ProblemSolver:
         """
         Solves the problem
 
@@ -282,8 +283,8 @@ class ProblemSolver:
         algebra = self.score0.symbols.algebra
 
         for solution in self.solutions:
-            denoms_sol: Any = {}
-            bases_sol: Any = {}
+            denoms_sol = {}
+            bases_sol = {}
 
             for _, sol in solution.items():
                 denoms, bases = collect_denominators_and_bases(
@@ -339,13 +340,12 @@ class ProblemSolver:
         Returns:
             Solution: the solution object
         """
-        results: list = []
+        results = []
 
-        if self.str_solutions is not None and self.conditions is not None:
-            for sol, conds in zip(self.str_solutions, self.conditions, strict=False):
-                results.append({"solution": sol, "conditions": conds})
+        for solution, conditions in zip(self.str_solutions, self.conditions, strict=True):
+            results.append({"solution": solution, "conditions": conditions})
 
-        solution: Solutions = Solutions(
+        solution = Solutions(
             scores=[self.score0.abbreviation, self.score1.abbreviation],
             solutions=results,
         )

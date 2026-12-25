@@ -2,9 +2,10 @@
 This module implements the wrapper for the symbols
 """
 
+from __future__ import annotations
+
 __all__ = ["Symbols"]
 
-from typing import Union
 from ._sage_algebra import SageAlgebra
 from ._sympy_algebra import SympyAlgebra
 
@@ -14,7 +15,7 @@ class Symbols:  # pylint: disable=too-many-instance-attributes
     A symbols class representing the basic symbols to be used
     """
 
-    def __init__(self, algebraic_system: str = "sympy") -> None:
+    def __init__(self, algebraic_system):
         """
         The constructor of the object
 
@@ -23,7 +24,7 @@ class Symbols:  # pylint: disable=too-many-instance-attributes
         """
         self.algebraic_system = algebraic_system
         if algebraic_system == "sympy":
-            self.algebra: Union[SympyAlgebra, SageAlgebra] = SympyAlgebra()
+            self.algebra = SympyAlgebra()
         elif algebraic_system == "sage":  # pragma: no cover
             self.algebra = SageAlgebra()  # pragma: no cover
 
@@ -35,7 +36,7 @@ class Symbols:  # pylint: disable=too-many-instance-attributes
         self.beta_negative = self.algebra.create_symbol("beta_negative", positive=True, real=True)
         self.sqrt = self.algebra.sqrt
 
-    def get_algebra(self) -> Union[SympyAlgebra, SageAlgebra]:
+    def get_algebra(self) -> SympyAlgebra | SageAlgebra:
         """
         Returns the algebra
 

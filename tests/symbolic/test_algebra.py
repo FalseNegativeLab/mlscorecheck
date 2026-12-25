@@ -39,9 +39,7 @@ def test_sympy_algebra():
     assert alg.is_root(tp**0.5)
     assert not alg.is_root(tp)
 
-    assert sorted(map(str, list(alg.operands(tp + p**2)))) == sorted(
-        map(str, [tp, p**2])
-    )
+    assert sorted(map(str, list(alg.operands(tp + p**2)))) == sorted(map(str, [tp, p**2]))
 
     assert sorted(map(str, alg.free_symbols(tp + p))) == sorted(map(str, ["p", "tp"]))
 
@@ -94,9 +92,7 @@ def test_sage_algebra():
     assert alg.is_root(tp**0.5)
     assert not alg.is_root(tp)
 
-    assert sorted(map(str, list(alg.operands(tp + p**2)))) == sorted(
-        map(str, [tp, p**2])
-    )
+    assert sorted(map(str, list(alg.operands(tp + p**2)))) == sorted(map(str, [tp, p**2]))
 
     assert sorted(map(str, alg.free_symbols(tp + p))) == sorted(map(str, ["p", "tp"]))
 

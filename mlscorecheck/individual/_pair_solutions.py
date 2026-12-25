@@ -5,6 +5,8 @@ The Solution abstractions enable the evaluation of the solution
 formulas with scalars and intervals too.
 """
 
+from __future__ import annotations
+
 import json
 import os
 from importlib.resources import files
@@ -12,7 +14,7 @@ from importlib.resources import files
 from ._expression import Expression
 from ._interval import Interval, IntervalUnion
 
-__all__ = ["load_solutions", "Solution", "Solutions", "solution_specifications"]
+__all__ = ["Solution", "Solutions", "load_solutions", "solution_specifications"]
 
 
 class Solution:
@@ -33,18 +35,15 @@ class Solution:
         self.conditions = conditions
 
         # extracting all symbols
-        self.all_symbols: set = set()
+        self.all_symbols = set()
 
         for item in self.solution.values():
             self.all_symbols = self.all_symbols.union(item["symbols"])
 
-        if self.conditions is not None:
-            for cond in self.conditions:
-                self.all_symbols = self.all_symbols.union(cond["symbols"])
+        for cond in self.conditions:
+            self.all_symbols = self.all_symbols.union(cond["symbols"])
 
-            self.conditions = sorted(self.conditions, key=lambda x: -x["depth"])
-        else:
-            self.conditions = []
+        self.conditions = sorted(self.conditions, key=lambda x: -x["depth"])
 
     def to_dict(self) -> dict:
         """
@@ -65,7 +64,7 @@ class Solution:
         Returns:
             bool: True if the condition fails, False otherwise
         """
-        if isinstance(value, Interval | IntervalUnion):
+        if isinstance(value, (Interval, IntervalUnion)):
             if isinstance(value, Interval):
                 if value.upper_bound < 0:
                     return True
@@ -86,8 +85,8 @@ class Solution:
         Returns:
             bool: True if the condition fails, False otherwise
         """
-        return (isinstance(value, Interval | IntervalUnion) and value.contains(0)) or (
-            not isinstance(value, Interval | IntervalUnion) and abs(value) < 1e-8
+        return (isinstance(value, (Interval, IntervalUnion)) and value.contains(0)) or (
+            not isinstance(value, (Interval, IntervalUnion)) and abs(value) < 1e-8
         )
 
     def evaluate(self, subs: dict) -> dict:
@@ -104,20 +103,19 @@ class Solution:
 
         message = None
         term = None
-        if self.conditions is not None:
-            for condition in self.conditions:
-                if condition["mode"] == "non-negative":
-                    value = Expression(**condition).evaluate(subs)
-                    if self.check_non_negative(value):
-                        message = "negative base"
-                        term = condition["expression"]
-                        break
-                elif condition["mode"] == "non-zero":
-                    value = Expression(**condition).evaluate(subs)
-                    if self.check_non_zero(value):
-                        message = "zero division"
-                        term = condition["expression"]
-                        break
+        for condition in self.conditions:
+            if condition["mode"] == "non-negative":
+                value = Expression(**condition).evaluate(subs)
+                if self.check_non_negative(value):
+                    message = "negative base"
+                    term = condition["expression"]
+                    break
+            elif condition["mode"] == "non-zero":
+                value = Expression(**condition).evaluate(subs)
+                if self.check_non_zero(value):
+                    message = "zero division"
+                    term = condition["expression"]
+                    break
 
         if message is not None:
             return {"tp": None, "tn": None, "message": message, "term": term}
@@ -187,9 +185,7 @@ def load_solutions() -> dict:
     Returns:
         dict: the dictionary of the solutions
     """
-    sio = (
-        files("mlscorecheck").joinpath(os.path.join("individual", "solutions.json")).read_text()
-    )  # pylint: disable=unspecified-encoding
+    sio = files("mlscorecheck").joinpath(os.path.join("individual", "solutions.json")).read_text()  # pylint: disable=unspecified-encoding
 
     solutions_dict = json.loads(sio)
 

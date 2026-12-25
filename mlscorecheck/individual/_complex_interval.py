@@ -2,7 +2,8 @@
 This module implements the complex interval arithmetics
 """
 
-from typing import Union
+from __future__ import annotations
+
 from ._interval import Interval, IntervalUnion
 
 __all__ = ["ComplexInterval"]
@@ -13,7 +14,9 @@ class ComplexInterval:
     The class represents a complex interval
     """
 
-    def __init__(self, real: Union[float, Interval, IntervalUnion], imag: Union[float, Interval, IntervalUnion]) -> None:
+    def __init__(
+        self, real: float | Interval | IntervalUnion, imag: float | Interval | IntervalUnion
+    ) -> None:
         """
         Constructor of the complex interval
 
@@ -24,7 +27,7 @@ class ComplexInterval:
         self.real = real
         self.imag = imag
 
-    def __add__(self, other: "ComplexInterval") -> "ComplexInterval":
+    def __add__(self, other: ComplexInterval) -> ComplexInterval:
         """
         Addition operator
 
@@ -39,7 +42,9 @@ class ComplexInterval:
 
         return ComplexInterval(self.real + other.real, self.imag + other.imag)
 
-    def __radd__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __radd__(
+        self, other: float | Interval | IntervalUnion | ComplexInterval
+    ) -> ComplexInterval:
         """
         Right addition operator
 
@@ -51,7 +56,7 @@ class ComplexInterval:
         """
         return self + other
 
-    def __sub__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __sub__(self, other: float | Interval | IntervalUnion | ComplexInterval) -> ComplexInterval:
         """
         Subtraction operator
 
@@ -66,7 +71,9 @@ class ComplexInterval:
 
         return ComplexInterval(self.real - other.real, self.imag - other.imag)
 
-    def __rsub__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __rsub__(
+        self, other: float | Interval | IntervalUnion | ComplexInterval
+    ) -> ComplexInterval:
         """
         Right subtraction operator
 
@@ -78,7 +85,7 @@ class ComplexInterval:
         """
         return (-1) * self + other
 
-    def __mul__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __mul__(self, other: float | Interval | IntervalUnion | ComplexInterval) -> ComplexInterval:
         """
         Multiplication operator
 
@@ -96,7 +103,9 @@ class ComplexInterval:
             self.real * other.imag + self.imag * other.real,
         )
 
-    def __rmul__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __rmul__(
+        self, other: float | Interval | IntervalUnion | ComplexInterval
+    ) -> ComplexInterval:
         """
         Right multiplication operator
 
@@ -108,7 +117,9 @@ class ComplexInterval:
         """
         return self.__mul__(other)
 
-    def __truediv__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __truediv__(
+        self, other: float | Interval | IntervalUnion | ComplexInterval
+    ) -> ComplexInterval:
         """
         Division operator
 
@@ -128,7 +139,9 @@ class ComplexInterval:
             (self.imag * other.real - self.real * other.imag) / norm,
         )
 
-    def __rtruediv__(self, other: Union[float, Interval, IntervalUnion, "ComplexInterval"]) -> "ComplexInterval":
+    def __rtruediv__(
+        self, other: float | Interval | IntervalUnion | ComplexInterval
+    ) -> ComplexInterval:
         """
         Right division operator
 
@@ -139,7 +152,7 @@ class ComplexInterval:
             ComplexInterval: the ratio of the objects
         """
         if not isinstance(other, ComplexInterval):
-            if not isinstance(other, Interval | IntervalUnion):
+            if not isinstance(other, (Interval, IntervalUnion)):
                 other = Interval(other, other)
             other = ComplexInterval(other, Interval(0, 0))
 
@@ -152,7 +165,7 @@ class ComplexInterval:
         Returns:
             str: the string representation of the complex interval
         """
-        return str(f"[{str(self.real)}, {str(self.imag)}]")
+        return str(f"[{self.real!s}, {self.imag!s}]")
 
     def __eq__(self, other: object) -> bool:
         """
@@ -167,7 +180,7 @@ class ComplexInterval:
         if not isinstance(other, ComplexInterval):
             return False
 
-        return bool(self.real == other.real and self.imag == other.imag)
+        return self.real == other.real and self.imag == other.imag
 
     def __ne__(self, other: object) -> bool:
         """
@@ -181,7 +194,7 @@ class ComplexInterval:
         """
         return not self.__eq__(other)
 
-    def __neg__(self) -> "ComplexInterval":
+    def __neg__(self) -> ComplexInterval:
         """
         The negation operator
 
@@ -190,7 +203,7 @@ class ComplexInterval:
         """
         return ComplexInterval(-self.real, -self.imag)
 
-    def __pow__(self, other: Union[float, int]) -> "ComplexInterval":
+    def __pow__(self, other: float | int) -> ComplexInterval:
         """
         The power operator
 

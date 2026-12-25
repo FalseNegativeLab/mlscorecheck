@@ -91,9 +91,7 @@ def test_success_som(random_state):
         dataah, aggregation="som", rounding_decimals=4, random_state=random_state
     )
 
-    results = check_stare_vessel_aggregated(
-        imageset="all", annotator="ah", scores=scores, eps=1e-4
-    )
+    results = check_stare_vessel_aggregated(imageset="all", annotator="ah", scores=scores, eps=1e-4)
 
     assert not results["inconsistency"]["inconsistency_som"]
 
@@ -124,9 +122,7 @@ def test_failure_som(random_state):
 
     scores["acc"] = (1.0 + scores["spec"]) / 2.0
 
-    results = check_stare_vessel_aggregated(
-        imageset="all", annotator="ah", scores=scores, eps=1e-4
-    )
+    results = check_stare_vessel_aggregated(imageset="all", annotator="ah", scores=scores, eps=1e-4)
 
     assert results["inconsistency"]["inconsistency_som"]
 

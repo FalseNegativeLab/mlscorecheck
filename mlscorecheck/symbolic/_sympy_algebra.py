@@ -2,11 +2,13 @@
 This module implements the wrapper for the sympy algebra
 """
 
+from __future__ import annotations
+
+from typing import Any
+
 __all__ = ["SympyAlgebra"]
 
 import importlib
-
-from typing import Any, cast
 
 from ._algebra import Algebra
 
@@ -36,10 +38,8 @@ class SympyAlgebra(Algebra):
         Returns:
             object: the symbol
         """
-        if "upper_bound" in kwargs:
-            del kwargs["upper_bound"]
-        if "lower_bound" in kwargs:
-            del kwargs["lower_bound"]
+        kwargs.pop("upper_bound", None)
+        kwargs.pop("lower_bound", None)
         return self.algebra.Symbol(name, **kwargs)
 
     def num_denom(self, expression: Any) -> tuple[Any, Any]:
@@ -107,7 +107,7 @@ class SympyAlgebra(Algebra):
         Returns:
             list: the list of arguments
         """
-        return cast(list[Any], expression.free_symbols)
+        return expression.free_symbols
 
     def is_trivial(self, expression: Any) -> bool:
         """
@@ -183,7 +183,7 @@ class SympyAlgebra(Algebra):
         Returns:
             list: the operands
         """
-        return cast(list[Any], expression.args)
+        return expression.args
 
     def free_symbols(self, expression: Any) -> list[Any]:
         """

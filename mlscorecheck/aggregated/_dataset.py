@@ -2,10 +2,12 @@
 This module implements an abstraction for a dataset
 """
 
-# disabling pylint false positives
-# pylint: disable=no-member
+from __future__ import annotations
 
 from ..experiments import dataset_statistics
+
+# disabling pylint false positives
+# pylint: disable=no-member
 from ._utils import random_identifier
 
 __all__ = ["Dataset"]
@@ -60,7 +62,7 @@ class Dataset:
         """
         Resolves the ``p`` and ``n`` values from the name of the dataset
         """
-        if self.p is None and self.dataset_name is not None:
+        if self.p is None:
             dataset = dataset_statistics[self.dataset_name]
             self.p = dataset["p"]
             self.n = dataset["n"]

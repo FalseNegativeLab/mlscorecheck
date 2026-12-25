@@ -2,21 +2,23 @@
 This module implements the testing of regression scores
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 from ...core import NUMERICAL_TOLERANCE, round_scores, safe_eval
 from ...individual import Interval
 
 __all__ = [
+    "calculate_regression_scores",
     "check_1_testset_no_kfold",
+    "check_relations",
     "expand_regression_scores",
+    "generate_regression_problem_and_scores",
     "mean_average_error",
     "mean_squared_error",
-    "root_mean_squared_error",
     "r_squared",
-    "calculate_regression_scores",
-    "generate_regression_problem_and_scores",
-    "check_relations",
+    "root_mean_squared_error",
     "score_formulas",
 ]
 
@@ -34,7 +36,7 @@ def mean_average_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     Returns:
         float: the MAE score
     """
-    return float(np.mean(np.abs(y_true - y_pred)))
+    return np.mean(np.abs(y_true - y_pred))
 
 
 def mean_squared_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -48,7 +50,7 @@ def mean_squared_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     Returns:
         float: the MSE score
     """
-    return float(np.mean((y_true - y_pred) ** 2))
+    return np.mean((y_true - y_pred) ** 2)
 
 
 def root_mean_squared_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -62,7 +64,7 @@ def root_mean_squared_error(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     Returns:
         float: the RMSE score
     """
-    return float(np.sqrt(mean_squared_error(y_true, y_pred)))
+    return np.sqrt(mean_squared_error(y_true, y_pred))
 
 
 def r_squared(y_true: np.ndarray, y_pred: np.ndarray) -> float:
@@ -76,7 +78,7 @@ def r_squared(y_true: np.ndarray, y_pred: np.ndarray) -> float:
     Returns:
         float: the R2 score
     """
-    return float(1.0 - np.sum((y_true - y_pred) ** 2) / (np.var(y_true) * y_true.shape[0]))
+    return 1.0 - np.sum((y_true - y_pred) ** 2) / (np.var(y_true) * y_true.shape[0])
 
 
 regression_scores = {
@@ -88,9 +90,7 @@ regression_scores = {
 
 
 def calculate_regression_scores(
-    y_true: np.ndarray, 
-    y_pred: np.ndarray, 
-    subset: list | None = None
+    y_true: np.ndarray, y_pred: np.ndarray, subset: list | None = None
 ) -> dict:
     """
     Calculate the performance scores for a regression problem
@@ -113,7 +113,10 @@ def calculate_regression_scores(
 
 
 def generate_regression_problem_and_scores(
-    random_state: int | None = None, max_n_samples: int = 1000, subset: list | None = None, rounding_decimals: int | None = None
+    random_state: int | None = None,
+    max_n_samples: int = 1000,
+    subset: list | None = None,
+    rounding_decimals: int | None = None,
 ) -> tuple[float, int, dict]:
     """
     Generate a regression problem and corresponding scores
@@ -195,7 +198,7 @@ def check_relations(scores: dict) -> dict:
             - ``'inconsistency'`` (bool): whether an inconsistency has been identified
             - ``'details'`` (list(dict)): the details of the analysis, with the following entries
     """
-    results: dict = {"details": []}
+    results = {"details": []}
 
     for rule in rules:
         if rule["score0"] in scores and rule["score1"] in scores:

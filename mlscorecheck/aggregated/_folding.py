@@ -2,6 +2,8 @@
 This module implements some functionalities related to fold structures
 """
 
+from __future__ import annotations
+
 from ._dataset import Dataset
 from ._fold import Fold
 from ._folding_utils import _create_folds
@@ -34,11 +36,11 @@ class Folding:
             raise ValueError("specify either n_folds,n_repeats,strategy or folds")
         if (n_folds is None) and (n_repeats is None) and (folds is None):
             raise ValueError("specify either n_folds,strategy or folds")
-        if ((folds is None) and (strategy is None)) and (n_folds is not None and n_folds > 1):
+        if ((folds is None) and (strategy is None)) and (n_folds > 1):
             raise ValueError("specify strategy if folds are not set explicitly")
 
         self.n_folds = n_folds
-        self.n_repeats: int = n_repeats if n_repeats is not None else 1
+        self.n_repeats = n_repeats if n_repeats is not None else 1
         self.folds = folds
         self.strategy = strategy
 
@@ -77,21 +79,9 @@ class Folding:
                 p += fold["p"]
                 n += fold["n"]
 
-            term_a = (dataset.p is not None and dataset.p != p) and (
-                dataset.p != 0 and p % dataset.p != 0
-            )
-            term_b = (dataset.n is not None and dataset.n != n) and (
-                dataset.n != 0 and n % dataset.n != 0
-            )
-            term_c = (
-                dataset.p is not None
-                and dataset.n is not None
-                and dataset.p > 0
-                and dataset.n > 0
-                and dataset.p != 0
-                and dataset.n != 0
-                and (p // dataset.p != n // dataset.n)
-            )
+            term_a = (dataset.p != p) and (p % dataset.p != 0)
+            term_b = (dataset.n != n) and (n % dataset.n != 0)
+            term_c = dataset.p > 0 and dataset.n > 0 and (p // dataset.p != n // dataset.n)
 
             if term_a or term_b or term_c:
                 raise ValueError(
@@ -101,10 +91,6 @@ class Folding:
                 )
 
             return [Fold(**fold) for fold in self.folds]
-
-        # Type narrowing for dataset attributes
-        if dataset.p is None or dataset.n is None:
-            raise ValueError("Dataset p and n must not be None")
 
         p, n = dataset.p, dataset.n
 

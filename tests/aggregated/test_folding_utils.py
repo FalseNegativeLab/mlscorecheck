@@ -26,7 +26,7 @@ from mlscorecheck.aggregated import (
 from mlscorecheck.individual import generate_multiclass_dataset
 
 
-def test_generate_datasets_with_all_kfolds() -> None:
+def test_generate_datasets_with_all_kfolds():
     """
     Testing the generation of datasets with all kfold configurations
     """
@@ -109,7 +109,7 @@ def sklearn_configurations(y_labels, n_splits):
     Generating the sklearn fold configurations
 
     Args:
-        y_labels (np.ndarray): an array of y labels
+        y_labels (np.array): an array of y labels
         n_splits (int): the number of splits
 
     Returns:
@@ -119,7 +119,7 @@ def sklearn_configurations(y_labels, n_splits):
 
     return [
         tuple(np.bincount(y_labels[test]).tolist())
-        for _, test in validator.split(y_labels, y_labels)
+        for _, test in validator.split(y_labels, y_labels, y_labels)
     ]
 
 
@@ -235,9 +235,7 @@ def test_fold_partitioning_generator_p_min():
     assert len(list(folds)) == 1
 
 
-def exhaustive_min_max_p(
-    *, p, k_a, k_b, c_a, c_b, p_non_zero, n_non_zero
-):  # pylint: disable=too-many-locals
+def exhaustive_min_max_p(*, p, k_a, k_b, c_a, c_b, p_non_zero, n_non_zero):  # pylint: disable=too-many-locals
     """
     Exhaustive search for the minimum and maximum p in folds of type A
 

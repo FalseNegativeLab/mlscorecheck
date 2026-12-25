@@ -2,11 +2,16 @@
 This module implements the tests for the ISIC2017 dataset
 """
 
+from __future__ import annotations
+
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
 from ...binary import check_1_testset_no_kfold
 
-__all__ = ["check_isic2017", "_prepare_testset_isic2017"]
+__all__ = [
+    "_prepare_testset_isic2017",
+    "check_isic2017",
+]
 
 
 def _prepare_testset_isic2017(target: str | list, against: str | list | None) -> dict:
@@ -25,12 +30,7 @@ def _prepare_testset_isic2017(target: str | list, against: str | list | None) ->
     data = get_experiment("skinlesion.isic2017")
 
     target = [target] if isinstance(target, str) else target
-    
-    if against is None:
-        all_classes = ['M', 'SK', 'N']
-        against = [cls for cls in all_classes if cls not in target]
-    else:
-        against = [against] if isinstance(against, str) else against
+    against = [against] if isinstance(against, str) else against
 
     mapping = {"M": "melanoma", "SK": "seborrheic keratosis", "N": "nevus"}
 
@@ -41,13 +41,8 @@ def _prepare_testset_isic2017(target: str | list, against: str | list | None) ->
 
 
 def check_isic2017(
-    target: str,
-    scores: dict,
-    eps: float,
-    *,
-    against: str | None = None,
-    numerical_tolerance: float = NUMERICAL_TOLERANCE,
-) -> dict:
+    *, target, against, scores: dict, eps: float, numerical_tolerance: float = NUMERICAL_TOLERANCE
+):
     """
     Tests if the scores are consistent with the test set of the ISIC2017
     skin lesion classification dataset. The dataset contains three classes,
@@ -60,15 +55,13 @@ def check_isic2017(
                             'SK' for seborrheic keratosis and 'N' for nevus.
         against (str|list): specification of the negative classes, with the encoding 'M' for
                             melanoma, 'SK' for seborrheic keratosis and 'N' for nevus.
-        scores (dict): the scores to check ('acc', 'sens', 'spec',
-                                    'bacc', 'npv', 'ppv', 'f1', 'fm', 'f1n',
-                                    'fbp', 'fbn', 'upm', 'gm', 'mk', 'lrp', 'lrn', 'mcc',
-                                    'bm', 'pt', 'dor', 'ji', 'kappa'). When using f-beta
-                                    positive or f-beta negative, also set 'beta_positive' and
-                                    'beta_negative'. Full names in camel case, like
-                                    'positive_predictive_value', synonyms, like 'true_positive_rate'
-                                    or 'tpr' instead of 'sens' and complements, like
-                                    'false_positive_rate' for (1 - 'spec') can also be used.
+        scores (dict): the scores to check ('acc', 'sens', 'spec', 'bacc', 'npv', 'ppv',
+            'f1', 'fm', 'f1n', 'fbp', 'fbn', 'upm', 'gm', 'mk', 'lrp', 'lrn', 'mcc', 'bm',
+            'pt', 'dor', 'ji', 'kappa'). When using f-beta positive or f-beta negative, also
+            set 'beta_positive' and 'beta_negative'. Full names in camel case, like
+            'positive_predictive_value', synonyms, like 'true_positive_rate' or 'tpr' instead
+            of 'sens' and complements, like 'false_positive_rate' for (1 - 'spec') can also
+            be used.
         eps (float|dict(str,float)): the numerical uncertainty(ies) of the scores
         numerical_tolerance (float): in practice, beyond the numerical uncertainty of
                                     the scores, some further tolerance is applied. This is
@@ -79,21 +72,21 @@ def check_isic2017(
         dict: A dictionary containing the results of the consistency check. The dictionary
         includes the following keys:
 
-        - ``'inconsistency'``:
-            A boolean flag indicating whether the set of feasible true
-            positive (tp) and true negative (tn) pairs is empty. If True,
-            it indicates that the provided scores are not consistent with the dataset.
-        - ``'details'``:
-            A list providing further details from the analysis of the scores one
-            after the other.
-        - ``'n_valid_tptn_pairs'``:
-            The number of tp and tn pairs that are compatible with all
-            scores.
-        - ``'prefiltering_details'``:
-            The results of the prefiltering by using the solutions for
-            the score pairs.
-        - ``'evidence'``:
-            The evidence for satisfying the consistency constraints.
+            - ``'inconsistency'``:
+                A boolean flag indicating whether the set of feasible true
+                positive (tp) and true negative (tn) pairs is empty. If True,
+                it indicates that the provided scores are not consistent with the dataset.
+            - ``'details'``:
+                A list providing further details from the analysis of the scores one
+                after the other.
+            - ``'n_valid_tptn_pairs'``:
+                The number of tp and tn pairs that are compatible with all
+                scores.
+            - ``'prefiltering_details'``:
+                The results of the prefiltering by using the solutions for
+                the score pairs.
+            - ``'evidence'``:
+                The evidence for satisfying the consistency constraints.
 
     Examples:
         >>> from mlscorecheck.check.bundles.skinlesion import check_isic2017

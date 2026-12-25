@@ -27,9 +27,7 @@ def test_success_mos(random_state):
         data, aggregation="mos", rounding_decimals=4, random_state=random_state
     )
 
-    results = check_hrf_vessel_aggregated(
-        imageset="all", scores=scores, eps=1e-4, verbosity=0
-    )
+    results = check_hrf_vessel_aggregated(imageset="all", scores=scores, eps=1e-4, verbosity=0)
 
     assert not results["inconsistency"]["inconsistency_fov_mos"]
 
@@ -59,9 +57,7 @@ def test_failure_mos(random_state):
     )
     scores["acc"] = (1.0 + scores["spec"]) / 2.0
 
-    results = check_hrf_vessel_aggregated(
-        imageset="all", scores=scores, eps=1e-4, verbosity=0
-    )
+    results = check_hrf_vessel_aggregated(imageset="all", scores=scores, eps=1e-4, verbosity=0)
 
     assert results["inconsistency"]["inconsistency_fov_mos"]
 

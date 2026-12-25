@@ -12,7 +12,6 @@ bounds it is likely to become feasible.
 """
 
 import numpy as np
-import pulp as pl
 import pytest
 
 from mlscorecheck.aggregated import (
@@ -20,16 +19,14 @@ from mlscorecheck.aggregated import (
     compare_scores,
     generate_experiment,
     get_dataset_score_bounds,
+    get_solver,
     solve,
 )
 
 from ._evaluate_lp import evaluate_timeout
 
-PREFERRED_SOLVER = "PULP_CBC_CMD"
-solvers = pl.listSolvers(onlyAvailable=True)
-PREFERRED_SOLVER = PREFERRED_SOLVER if PREFERRED_SOLVER in solvers else solvers[0]
-solver = pl.getSolver(PREFERRED_SOLVER)
-solver_timeout = pl.getSolver(PREFERRED_SOLVER, timeLimit=5)
+solver = get_solver(verbosity=0)
+solver_timeout = get_solver(timeout=5, verbosity=0)
 
 two_combs = [
     ["acc", "sens"],
@@ -51,7 +48,7 @@ random_seeds = list(range(5))
 
 
 @pytest.mark.parametrize("random_seed", random_seeds)
-def test_experiment_instantiation(random_seed: int) -> None:
+def test_experiment_instantiation(random_seed: int):
     """
     Testing the creation of Experiment objects
 
@@ -73,7 +70,7 @@ def test_experiment_instantiation(random_seed: int) -> None:
 
 
 @pytest.mark.parametrize("random_seed", random_seeds)
-def test_sampling_and_scores(random_seed: int) -> None:
+def test_sampling_and_scores(random_seed: int):
     """
     Testing the score calculation in experiments
 
@@ -94,9 +91,7 @@ def test_sampling_and_scores(random_seed: int) -> None:
     elif experiment.aggregation == "mos":
         assert (
             abs(
-                np.mean(
-                    [evaluation.scores["acc"] for evaluation in experiment.evaluations]
-                )
+                np.mean([evaluation.scores["acc"] for evaluation in experiment.evaluations])
                 - scores["acc"]
             )
             < 1e-10
@@ -106,9 +101,7 @@ def test_sampling_and_scores(random_seed: int) -> None:
 @pytest.mark.parametrize("random_seed", random_seeds)
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("aggregation_folds", ["mos", "som"])
-def test_get_dataset_score_bounds(
-    random_seed: int, aggregation: str, aggregation_folds: str
-) -> None:
+def test_get_dataset_score_bounds(random_seed: int, aggregation: str, aggregation_folds: str):
     """
     Testing the score bounds determination
 
@@ -130,20 +123,14 @@ def test_get_dataset_score_bounds(
 
     for evaluation in experiment.evaluations:
         for key in score_bounds:
-            assert (
-                score_bounds[key][0] <= evaluation.scores[key] <= score_bounds[key][1]
-            )
+            assert score_bounds[key][0] <= evaluation.scores[key] <= score_bounds[key][1]
 
     score_bounds = get_dataset_score_bounds(experiment, feasible=False)
 
     for evaluation in experiment.evaluations:
         for key in score_bounds:
             if score_bounds[key][0] < 1.0:
-                assert (
-                    not score_bounds[key][0]
-                    <= evaluation.scores[key]
-                    <= score_bounds[key][1]
-                )
+                assert not score_bounds[key][0] <= evaluation.scores[key] <= score_bounds[key][1]
 
 
 @pytest.mark.parametrize("subset", two_combs + three_combs + four_combs)
@@ -151,8 +138,8 @@ def test_get_dataset_score_bounds(
 @pytest.mark.parametrize("aggregation", ["mos", "som"])
 @pytest.mark.parametrize("rounding_decimals", [2, 3, 4])
 def test_linear_programming_success(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities in a successful scenario
 
@@ -193,8 +180,8 @@ def test_linear_programming_success(
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [2, 3, 4])
 def test_linear_programming_success_with_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities with bounds
 
@@ -215,9 +202,7 @@ def test_linear_programming_success_with_bounds(
 
     experiment = Experiment(**experiment)
 
-    lp_program = solve(
-        experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout
-    )
+    lp_program = solve(experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout)
 
     assert lp_program.status in (0, 1)
 
@@ -229,8 +214,8 @@ def test_linear_programming_success_with_bounds(
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [3, 4])
 def test_linear_programming_failure_with_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities with bounds
 
@@ -251,9 +236,7 @@ def test_linear_programming_failure_with_bounds(
 
     experiment = Experiment(**experiment)
 
-    lp_program = solve(
-        experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout
-    )
+    lp_program = solve(experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout)
 
     assert lp_program.status in (0, -1)
 
@@ -265,8 +248,8 @@ def test_linear_programming_failure_with_bounds(
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [2, 3])
 def test_linear_programming_success_both_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities with both bounds
 
@@ -289,9 +272,7 @@ def test_linear_programming_success_both_bounds(
 
     experiment = Experiment(**experiment)
 
-    lp_program = solve(
-        experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout
-    )
+    lp_program = solve(experiment, scores, eps=10 ** (-rounding_decimals), solver=solver_timeout)
 
     assert lp_program.status in (0, 1)
 
@@ -303,8 +284,8 @@ def test_linear_programming_success_both_bounds(
 @pytest.mark.parametrize("aggregation", ["mos"])
 @pytest.mark.parametrize("rounding_decimals", [3, 4])
 def test_linear_programming_failure_both_bounds(
-    subset: list[str], random_seed: int, aggregation: str, rounding_decimals: int
-) -> None:
+    subset: list, random_seed: int, aggregation: str, rounding_decimals: int
+):
     """
     Testing the linear programming functionalities with both bounds
 
@@ -334,15 +315,13 @@ def test_linear_programming_failure_both_bounds(
     evaluate_timeout(lp_program, experiment, scores, 10 ** (-rounding_decimals), subset)
 
 
-def test_others() -> None:
+def test_others():
     """
     Testing other functionalities
     """
 
     experiment = generate_experiment(
-        aggregation="som",
-        feasible_dataset_score_bounds=True,
-        random_state=5
+        aggregation="som", feasible_dataset_score_bounds=True, random_state=5
     )
     with pytest.raises(ValueError):
         Experiment(**experiment)

@@ -2,7 +2,7 @@
 This module implements tests for the DIARETDB1 dataset
 """
 
-from typing import Any, cast
+from __future__ import annotations
 
 from ....core import NUMERICAL_TOLERANCE, logger
 from ....experiments import get_experiment
@@ -15,14 +15,16 @@ from ...binary import (
 __all__ = [
     "_prepare_configuration_diaretdb1",
     "check_diaretdb1_class",
-    "check_diaretdb1_segmentation_image_assumption",
-    "check_diaretdb1_segmentation_image",
-    "check_diaretdb1_segmentation_aggregated_assumption",
     "check_diaretdb1_segmentation_aggregated",
+    "check_diaretdb1_segmentation_aggregated_assumption",
+    "check_diaretdb1_segmentation_image",
+    "check_diaretdb1_segmentation_image_assumption",
 ]
 
 
-def _prepare_testsets_diaretdb1(subset_indices: list, data: dict, key: str, assumption: str, threshold: float) -> tuple[list, dict]:
+def _prepare_testsets_diaretdb1(
+    subset_indices: list, data: dict, key: str, assumption: str, threshold: float
+) -> tuple[list, dict]:
     """
     Helper function for generating the diaretdb1 evaluation configuration
 
@@ -45,7 +47,7 @@ def _prepare_testsets_diaretdb1(subset_indices: list, data: dict, key: str, assu
 
         total_p = 0
         total_n = 0
-        for count, value in zip(counts, values, strict=False):
+        for count, value in zip(counts, values, strict=True):
             if value >= threshold:
                 total_p += count
             else:
@@ -60,7 +62,13 @@ def _prepare_testsets_diaretdb1(subset_indices: list, data: dict, key: str, assu
 
 
 def _prepare_configuration_diaretdb1(
-    *, subset: str | list, class_name: str | list, pixel_level: bool, assumption: str, confidence: float, only_valid: bool = False
+    *,
+    subset: str | list,
+    class_name: str | list,
+    pixel_level: bool,
+    assumption: str,
+    confidence: float,
+    only_valid: bool = False,
 ) -> list:
     """
     Prepares the experiment confuguration based on the description
@@ -105,7 +113,7 @@ def _prepare_configuration_diaretdb1(
     if only_valid:
         testsets = [tset for tset in testsets if tset["p"] > 0 and tset["n"] > 0]
 
-    return cast(list[Any], testsets) if pixel_level else [testset]
+    return testsets if pixel_level else testset
 
 
 def check_diaretdb1_class(
@@ -174,19 +182,13 @@ def check_diaretdb1_class(
         >>> results['inconsistency']
         # False
     """
-    testset_list = _prepare_configuration_diaretdb1(
+    testset = _prepare_configuration_diaretdb1(
         subset=subset,
         class_name=class_name,
         pixel_level=False,
         assumption="all",
         confidence=confidence,
     )
-
-    # Take the first testset if it's a list
-    if isinstance(testset_list, list) and len(testset_list) > 0:
-        testset = testset_list[0]
-    else:
-        raise ValueError("Expected a non-empty list from _prepare_configuration_diaretdb1")
 
     return check_1_testset_no_kfold(
         testset=testset, scores=scores, eps=eps, numerical_tolerance=numerical_tolerance

@@ -3,6 +3,8 @@ This module implements the joint interface to the algebraic systems
 to be used.
 """
 
+from __future__ import annotations
+
 import abc
 from typing import Any
 

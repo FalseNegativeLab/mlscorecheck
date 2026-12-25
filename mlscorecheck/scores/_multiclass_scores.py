@@ -2,8 +2,10 @@
 This module implements the multiclass scores
 """
 
+from __future__ import annotations
+
 import math
-from typing import Callable
+from collections.abc import Callable
 
 import numpy as np
 
@@ -35,44 +37,42 @@ from ._scores_standardized import (
 )
 
 __all__ = [
+    "multiclass_accuracy",
+    "multiclass_balanced_accuracy",
+    "multiclass_bookmaker_informedness",
+    "multiclass_cohens_kappa",
+    "multiclass_diagnostic_odds_ratio",
+    "multiclass_f1_negative",
+    "multiclass_f1_positive",
+    "multiclass_f_beta_negative",
+    "multiclass_f_beta_positive",
+    "multiclass_fowlkes_mallows_index",
+    "multiclass_geometric_mean",
+    "multiclass_jaccard_index",
+    "multiclass_markedness",
+    "multiclass_matthews_correlation_coefficient",
+    "multiclass_negative_likelihood_ratio",
+    "multiclass_negative_predictive_value",
+    "multiclass_positive_likelihood_ratio",
+    "multiclass_positive_predictive_value",
+    "multiclass_prevalence_threshold",
+    "multiclass_score",
     "multiclass_score_macro",
+    "multiclass_score_map",
     "multiclass_score_micro",
     "multiclass_score_weighted",
-    "multiclass_score",
-    "multiclass_accuracy",
     "multiclass_sensitivity",
     "multiclass_specificity",
-    "multiclass_balanced_accuracy",
-    "multiclass_positive_predictive_value",
-    "multiclass_negative_predictive_value",
-    "multiclass_f_beta_positive",
-    "multiclass_f_beta_negative",
-    "multiclass_f1_positive",
-    "multiclass_f1_negative",
     "multiclass_unified_performance_measure",
-    "multiclass_geometric_mean",
-    "multiclass_fowlkes_mallows_index",
-    "multiclass_markedness",
-    "multiclass_positive_likelihood_ratio",
-    "multiclass_negative_likelihood_ratio",
-    "multiclass_matthews_correlation_coefficient",
-    "multiclass_bookmaker_informedness",
-    "multiclass_prevalence_threshold",
-    "multiclass_diagnostic_odds_ratio",
-    "multiclass_jaccard_index",
-    "multiclass_cohens_kappa",
-    "multiclass_score_map",
 ]
 
 
-def multiclass_score_macro(confusion_matrix: np.ndarray, 
-                          score_funcs: dict,
-                          average: str = 'macro') -> float:
+def multiclass_score_macro(confusion_matrix, score_function, additional_params=None, name=None):
     """
     Calculates the multiclass macro average score
 
     Args:
-        confusion_matrix (np.ndarray): the confusion matrix (true labels in rows)
+        confusion_matrix (np.array): the confusion matrix (true labels in rows)
         score_function (callable): the score function to use
         additional_params (None|dict): the additional parameters to use
         name (None|str): the name of the score
@@ -107,10 +107,12 @@ def multiclass_score_macro(confusion_matrix: np.ndarray,
     return np.mean(scores)
 
 
-def multiclass_score_micro(confusion_matrix: np.ndarray, 
-                          score_function: Callable,
-                          additional_params: dict | None = None,
-                          name: str | None = None) -> float:
+def multiclass_score_micro(
+    confusion_matrix: np.ndarray,
+    score_function: Callable,
+    additional_params: dict | None = None,
+    name: str | None = None,
+) -> float:
     """
     Calculates the multiclass micro average score
 
@@ -147,10 +149,12 @@ def multiclass_score_micro(confusion_matrix: np.ndarray,
     )
 
 
-def multiclass_score_weighted(confusion_matrix: np.ndarray, 
-                             score_function: Callable,
-                             additional_params: dict | None = None,
-                             name: str | None = None) -> float:
+def multiclass_score_weighted(
+    confusion_matrix: np.ndarray,
+    score_function: Callable,
+    additional_params: dict | None = None,
+    name: str | None = None,
+) -> float:
     """
     Calculates the multiclass weighted macro average score
 
@@ -192,15 +196,12 @@ def multiclass_score_weighted(confusion_matrix: np.ndarray,
     return np.sum(scores)
 
 
-def multiclass_score(confusion_matrix: np.ndarray, 
-                    score_name: str,
-                    average: str = 'macro',
-                    additional_params: dict | None = None) -> float:
+def multiclass_score(confusion_matrix, score_function, average, additional_params=None, name=None):
     """
     Calculates the multiclass average score
 
     Args:
-        confusion_matrix (np.ndarray): the confusion matrix (true labels in rows)
+        confusion_matrix (np.array): the confusion matrix (true labels in rows)
         score_function (callable): the score function to use
         average (str): the averaging to be used ('macro'/'micro'/'weighted')
         additional_params (None|dict): the additional parameters to use
@@ -307,7 +308,9 @@ def multiclass_negative_predictive_value(*, confusion_matrix: np.ndarray, averag
     )
 
 
-def multiclass_f_beta_positive(*, beta_positive: float, confusion_matrix: np.ndarray, average: str) -> float:
+def multiclass_f_beta_positive(
+    *, beta_positive: float, confusion_matrix: np.ndarray, average: str
+) -> float:
     """
     Calculates the multiclass score
 
@@ -328,7 +331,9 @@ def multiclass_f_beta_positive(*, beta_positive: float, confusion_matrix: np.nda
     )
 
 
-def multiclass_f_beta_negative(*, beta_negative: float, confusion_matrix: np.ndarray, average: str) -> float:
+def multiclass_f_beta_negative(
+    *, beta_negative: float, confusion_matrix: np.ndarray, average: str
+) -> float:
     """
     Calculates the multiclass score
 
@@ -469,7 +474,9 @@ def multiclass_negative_likelihood_ratio(*, confusion_matrix: np.ndarray, averag
     )
 
 
-def multiclass_matthews_correlation_coefficient(*, confusion_matrix: np.ndarray, average: str) -> float:
+def multiclass_matthews_correlation_coefficient(
+    *, confusion_matrix: np.ndarray, average: str
+) -> float:
     """
     Calculates the multiclass score
 

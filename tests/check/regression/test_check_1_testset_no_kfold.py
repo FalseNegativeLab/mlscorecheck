@@ -13,9 +13,7 @@ from mlscorecheck.core import safe_eval
 
 
 @pytest.mark.parametrize("random_seed", list(range(20)))
-@pytest.mark.parametrize(
-    "subset", [None, ["mae", "rmse"], ["mae", "mse"], ["mae", "r2"], ["mae"]]
-)
+@pytest.mark.parametrize("subset", [None, ["mae", "rmse"], ["mae", "mse"], ["mae", "r2"], ["mae"]])
 def test_consistency(random_seed, subset):
     """
     Testing a consistent configuration
@@ -35,9 +33,7 @@ def test_consistency(random_seed, subset):
 
 
 @pytest.mark.parametrize("random_seed", list(range(20)))
-@pytest.mark.parametrize(
-    "subset", [None, ["mae", "rmse"], ["mae", "mse"], ["mae", "r2"], ["mae"]]
-)
+@pytest.mark.parametrize("subset", [None, ["mae", "rmse"], ["mae", "mse"], ["mae", "r2"], ["mae"]])
 def test_inconsistency(random_seed, subset):
     """
     Testing an iconsistent configuration
@@ -68,14 +64,10 @@ def test_score_formulas(random_seed):
         random_seed (int): the random seed to use
     """
 
-    var, n_samples, scores = generate_regression_problem_and_scores(
-        random_state=random_seed
-    )
+    var, n_samples, scores = generate_regression_problem_and_scores(random_state=random_seed)
 
     for key, solutions in score_formulas.items():
         for sol_key, solution in solutions.items():
-            score_tmp = safe_eval(
-                solution, scores | {"var": var, "n_samples": n_samples}
-            )
+            score_tmp = safe_eval(solution, scores | {"var": var, "n_samples": n_samples})
             print(key, sol_key, score_tmp, scores[key])
             assert abs(score_tmp - scores[key]) < 1e-8

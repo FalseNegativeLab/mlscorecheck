@@ -57,9 +57,7 @@ def test_check_timeout():
 
 @pytest.mark.parametrize("random_seed", random_seeds)
 @pytest.mark.parametrize("rounding_decimals", [2, 3, 4])
-@pytest.mark.parametrize(
-    "aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")]
-)
+@pytest.mark.parametrize("aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")])
 def test_check_aggregated_scores_feasible(
     random_seed: int, rounding_decimals: int, aggregations: tuple
 ):
@@ -90,12 +88,8 @@ def test_check_aggregated_scores_feasible(
 
 
 @pytest.mark.parametrize("random_seed", random_seeds)
-@pytest.mark.parametrize(
-    "aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")]
-)
-def test_check_aggregated_scores_feasible_custom_solver(
-    random_seed: int, aggregations: tuple
-):
+@pytest.mark.parametrize("aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")])
+def test_check_aggregated_scores_feasible_custom_solver(random_seed: int, aggregations: tuple):
     """
     Testing the top level aggregated check function with a feasible problem
     with custom solver
@@ -122,9 +116,7 @@ def test_check_aggregated_scores_feasible_custom_solver(
 
 
 @pytest.mark.parametrize("random_seed", random_seeds)
-@pytest.mark.parametrize(
-    "aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")]
-)
+@pytest.mark.parametrize("aggregations", [("som", "som"), ("mos", "mos"), ("mos", "som")])
 def test_check_aggregated_scores_infeasible(random_seed: int, aggregations: tuple):
     """
     Testing the top level aggregated check function with an infeasible problem
@@ -210,7 +202,7 @@ def test_others():
         aggregation="som",
         evaluation_params={"aggregation": "mos"},
         return_scores=True,
-        random_state=5
+        random_state=5,
     )
     with pytest.raises(ValueError):
         check_aggregated_scores(experiment=experiment, scores=scores, eps=1e-4)
@@ -229,9 +221,7 @@ def test_aggregated_success_with_p_zero():
 
     experiment.sample_figures(score_subset=["acc", "spec"])
 
-    scores = experiment.calculate_scores(
-        score_subset=["acc", "spec"], rounding_decimals=4
-    )
+    scores = experiment.calculate_scores(score_subset=["acc", "spec"], rounding_decimals=4)
 
     details = check_aggregated_scores(
         experiment=experiment.to_dict(),
@@ -277,9 +267,7 @@ def test_aggregated_success_with_n_zero():
 
     experiment.sample_figures(score_subset=["acc", "sens"])
 
-    scores = experiment.calculate_scores(
-        score_subset=["acc", "sens"], rounding_decimals=4
-    )
+    scores = experiment.calculate_scores(score_subset=["acc", "sens"], rounding_decimals=4)
 
     details = check_aggregated_scores(
         experiment=experiment.to_dict(),

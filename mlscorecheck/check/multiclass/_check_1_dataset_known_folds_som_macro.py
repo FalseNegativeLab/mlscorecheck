@@ -3,6 +3,8 @@ This module implements the macro-averaged multiclass tests in a k-fold scenario
 with SoM aggregation over the folds.
 """
 
+from __future__ import annotations
+
 import copy
 
 from ...aggregated import create_folds_multiclass

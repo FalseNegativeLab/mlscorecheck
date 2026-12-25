@@ -4,6 +4,8 @@ scores calculated by the mean-of-scores aggregation
 in a k-fold scenario on one single dataset.
 """
 
+from __future__ import annotations
+
 from ...aggregated import Evaluation, Experiment, check_aggregated_scores
 from ...core import NUMERICAL_TOLERANCE
 from ...individual import translate_metadata

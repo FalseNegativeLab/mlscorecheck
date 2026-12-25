@@ -2,6 +2,8 @@
 This module implements some bundles of tp, tn solutions for scores
 """
 
+from __future__ import annotations
+
 from ._tptn_solutions import (
     acc_tn,
     acc_tp,
@@ -47,14 +49,7 @@ from ._tptn_solutions import (
     upm_tp,
 )
 
-__all__ = [
-    "tp_solutions",
-    "tn_solutions",
-    "tptn_solutions",
-    "is_applicable_tptn",
-    "sens_tp",
-    "spec_tn",
-]
+__all__ = ["is_applicable_tptn", "tn_solutions", "tp_solutions", "tptn_solutions"]
 
 
 def is_applicable_tptn(score: str, value: float, to_compute: str) -> bool:

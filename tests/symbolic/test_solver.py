@@ -80,9 +80,7 @@ def test_root_in_edge_cases():
     denoms = []
     bases = []
 
-    _collect_denominators_and_bases(
-        symbols.tp**0.5, denoms, bases, symbols.algebra, depth=1
-    )
+    _collect_denominators_and_bases(symbols.tp**0.5, denoms, bases, symbols.algebra, depth=1)
 
     assert bases
 

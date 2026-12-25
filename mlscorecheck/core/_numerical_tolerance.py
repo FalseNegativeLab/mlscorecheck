@@ -2,6 +2,8 @@
 This module contains the general numerical tolerance
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 __all__ = [

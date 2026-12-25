@@ -2,6 +2,8 @@
 This module implements tests for the DRISHTI_GS dataset
 """
 
+from __future__ import annotations
+
 from ....core import NUMERICAL_TOLERANCE
 from ....experiments import get_experiment
 from ...binary import (
@@ -12,10 +14,10 @@ from ...binary import (
 
 __all__ = [
     "_prepare_testsets_drishti_gs",
-    "check_drishti_gs_segmentation_image",
+    "check_drishti_gs_segmentation_aggregated",
     "check_drishti_gs_segmentation_aggregated_mos",
     "check_drishti_gs_segmentation_aggregated_som",
-    "check_drishti_gs_segmentation_aggregated",
+    "check_drishti_gs_segmentation_image",
 ]
 
 
@@ -49,7 +51,7 @@ def _prepare_testsets_drishti_gs(subset: str | list, target: str, confidence: fl
         tmp = entries[entry][target]
         total_p = 0
         total_n = 0
-        for count, value in zip(tmp["counts"], tmp["values"], strict=False):
+        for count, value in zip(tmp["counts"], tmp["values"], strict=True):
             if value >= threshold:
                 total_p += count
             else:

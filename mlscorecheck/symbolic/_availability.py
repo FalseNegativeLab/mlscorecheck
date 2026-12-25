@@ -2,9 +2,11 @@
 This module implements a function to check if a symbolic toolkit is available
 """
 
+from __future__ import annotations
+
 import importlib
 
-__all__ = ["symbolic_toolkits", "get_symbolic_toolkit", "check_importability"]
+__all__ = ["check_importability", "get_symbolic_toolkit", "symbolic_toolkits"]
 
 symbolic_toolkits = []
 

@@ -62,8 +62,6 @@ def test_inconsistent_configuration(random_seed):
     scores = scores | {"beta_positive": 2, "beta_negative": 2}
     scores["acc"] = (1.0 + scores["spec"]) / 2.0
 
-    result = check_1_testset_no_kfold_macro(
-        testset=dataset, scores=scores, eps=1e-4, timeout=2
-    )
+    result = check_1_testset_no_kfold_macro(testset=dataset, scores=scores, eps=1e-4, timeout=2)
 
     evaluate_timeout(result, inconsistent=True)

@@ -31,9 +31,7 @@ def test_consistency(random_seed, target_against):
         target_against (tuple(list,list)): the target and against classes
     """
 
-    testset = _prepare_testset_isic2017(
-        target=target_against[0], against=target_against[1]
-    )
+    testset = _prepare_testset_isic2017(target=target_against[0], against=target_against[1])
     scores = generate_scores_for_testsets(
         [testset],
         rounding_decimals=4,
@@ -59,9 +57,7 @@ def test_inconsistency(random_seed, target_against):
         target_against (tuple(list,list)): the target and against classes
     """
 
-    testset = _prepare_testset_isic2017(
-        target=target_against[0], against=target_against[1]
-    )
+    testset = _prepare_testset_isic2017(target=target_against[0], against=target_against[1])
     scores = generate_scores_for_testsets(
         [testset],
         rounding_decimals=4,

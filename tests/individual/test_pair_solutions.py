@@ -93,9 +93,7 @@ def test_solution(sol: tuple, zeros: list, random_state: int):
         random_state (int): the seed of the random state
     """
 
-    evaluation, _ = generate_1_problem(
-        zeros=zeros, add_complements=True, random_state=random_state
-    )
+    evaluation, _ = generate_1_problem(zeros=zeros, add_complements=True, random_state=random_state)
     evaluation["beta_positive"] = 2
     evaluation["beta_negative"] = 2
     evaluation["sqrt"] = sqrt
@@ -113,9 +111,7 @@ def test_solution(sol: tuple, zeros: list, random_state: int):
 
 
 @pytest.mark.parametrize("sol", list(solutions.keys()))
-@pytest.mark.parametrize(
-    "zeros", [[], ["tp"], ["tn"], ["fp"], ["fn"], ["tp", "fp"], ["tn", "fn"]]
-)
+@pytest.mark.parametrize("zeros", [[], ["tp"], ["tn"], ["fp"], ["fn"], ["tp", "fp"], ["tn", "fn"]])
 @pytest.mark.parametrize("random_state", [3, 5, 7])
 def test_solution_failure(sol: tuple, zeros: list, random_state: int):
     """
@@ -127,9 +123,7 @@ def test_solution_failure(sol: tuple, zeros: list, random_state: int):
         random_state (int): the seed of the random state
     """
 
-    evaluation, _ = generate_1_problem(
-        zeros=zeros, add_complements=True, random_state=random_state
-    )
+    evaluation, _ = generate_1_problem(zeros=zeros, add_complements=True, random_state=random_state)
     evaluation["beta_positive"] = 2
     evaluation["beta_negative"] = 2
     evaluation["sqrt"] = sqrt
@@ -155,9 +149,7 @@ def test_solution_object():
 
     sol = Solution(
         solution={"tp": {"expression": "p*sens", "symbols": ["p", "sens"]}},
-        conditions=[
-            {"expression": "p", "symbols": ["p"], "mode": "non-negative", "depth": 1}
-        ],
+        conditions=[{"expression": "p", "symbols": ["p"], "mode": "non-negative", "depth": 1}],
     )
 
     assert len(sol.to_dict()) == 2
@@ -178,9 +170,7 @@ def test_solution_non_negatives():
 
     sol = Solution(
         {"tp": {"expression": "p", "symbols": ["p"]}},
-        conditions=[
-            {"expression": "p", "symbols": ["p"], "mode": "non-negative", "depth": 1}
-        ],
+        conditions=[{"expression": "p", "symbols": ["p"], "mode": "non-negative", "depth": 1}],
     )
 
     res = sol.evaluate({"p": Interval(-2, -1)})

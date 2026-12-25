@@ -3,9 +3,11 @@ This module implements the scores as objects representing some
 additional algebraic properties of the scores beyond their formulation.
 """
 
-from typing import Callable, Union, Any
+from __future__ import annotations
 
 import importlib
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -18,37 +20,36 @@ from ..scores import (
 from ._symbols import Symbols
 
 __all__ = [
-    "Score",
-    "PositiveLikelihoodRatio",
-    "MatthewsCorrelationCoefficient",
     "Accuracy",
-    "ErrorRate",
-    "Sensitivity",
-    "FalseNegativeRate",
-    "FalsePositiveRate",
-    "Specificity",
-    "PositivePredictiveValue",
-    "NegativePredictiveValue",
-    "FalseDiscoveryRate",
-    "FalseOmissionRate",
-    "FBetaPositive",
-    "F1Positive",
-    "FBetaNegative",
-    "F1Negative",
-    "UnifiedPerformanceMeasure",
-    "GeometricMean",
-    "FowlkesMallowsIndex",
-    "Markedness",
-    "PositiveLikelihoodRatio",
-    "NegativeLikelihoodRatio",
-    "Informedness",
-    "PrevalenceThreshold",
-    "DiagnosticOddsRatio",
-    "JaccardIndex",
     "BalancedAccuracy",
     "CohensKappa",
-    "get_base_objects",
+    "DiagnosticOddsRatio",
+    "ErrorRate",
+    "F1Negative",
+    "F1Positive",
+    "FBetaNegative",
+    "FBetaPositive",
+    "FalseDiscoveryRate",
+    "FalseNegativeRate",
+    "FalseOmissionRate",
+    "FalsePositiveRate",
+    "FowlkesMallowsIndex",
+    "GeometricMean",
+    "Informedness",
+    "JaccardIndex",
+    "Markedness",
+    "MatthewsCorrelationCoefficient",
+    "NegativeLikelihoodRatio",
+    "NegativePredictiveValue",
+    "PositiveLikelihoodRatio",
+    "PositivePredictiveValue",
+    "PrevalenceThreshold",
+    "Score",
+    "Sensitivity",
+    "Specificity",
+    "UnifiedPerformanceMeasure",
     "get_all_objects",
+    "get_base_objects",
     "get_objects_without_complements",
 ]
 
@@ -66,7 +67,7 @@ class Score:  # pylint: disable=too-many-instance-attributes
         symbols: Symbols,
         descriptor: dict,
         *,
-        function: Union[Callable, str],
+        function: Callable | str,
         expression: str | None = None,
         equation: str | None = None,
     ) -> None:
@@ -115,7 +116,7 @@ class Score:  # pylint: disable=too-many-instance-attributes
             self.function = function
 
         # generating the list of argument symbols
-        arg_symbols = {} if self.args is None else {arg: getattr(symbols, arg) for arg in self.args}
+        arg_symbols = {arg: getattr(symbols, arg) for arg in self.args}
 
         if self.sqrt:
             arg_symbols["sqrt"] = symbols.sqrt
@@ -536,7 +537,7 @@ class BalancedAccuracy(Score):
 
 class CohensKappa(Score):
     """
-    Cohen kappa
+    Cohen's kappa
     """
 
     def __init__(self, symbols: Symbols) -> None:
@@ -588,9 +589,9 @@ def get_base_objects(algebraic_system: str = "sympy") -> dict:
             FowlkesMallowsIndex,
         ]
     ]
-    score_objects_dict = {obj.abbreviation: obj for obj in score_objects}
+    score_objects = {obj.abbreviation: obj for obj in score_objects}
 
-    return score_objects_dict
+    return score_objects
 
 
 def get_all_objects(algebraic_system: str = "sympy") -> dict:
@@ -604,8 +605,8 @@ def get_all_objects(algebraic_system: str = "sympy") -> dict:
         dict: the dictionary of all score objects
     """
     symbols = Symbols(algebraic_system=algebraic_system)
-    score_objects_list = [cls(symbols) for cls in Score.__subclasses__()]  # type: ignore[call-arg]
-    score_objects = {obj.abbreviation: obj for obj in score_objects_list}
+    score_objects = [cls(symbols=symbols) for cls in Score.__subclasses__()]
+    score_objects = {obj.abbreviation: obj for obj in score_objects}
 
     return score_objects
 
@@ -621,10 +622,10 @@ def get_objects_without_complements(algebraic_system: str = "sympy") -> dict:
         dict: the dictionary of score objects
     """
     symbols = Symbols(algebraic_system=algebraic_system)
-    score_objects_list = [cls(symbols) for cls in Score.__subclasses__()]  # type: ignore[call-arg]
+    score_objects = [cls(symbols=symbols) for cls in Score.__subclasses__()]
     score_objects = {
         obj.abbreviation: obj
-        for obj in score_objects_list
+        for obj in score_objects
         if obj.abbreviation in score_functions_without_complements
     }
 

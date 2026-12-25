@@ -7,7 +7,7 @@ sampling, and the calculation of scores and the assemblance of
 the linear programming problem
 """
 
-from typing import Any
+from __future__ import annotations
 
 import pulp as pl
 
@@ -36,9 +36,9 @@ class Fold:
         self.n = n
         self.identifier = random_identifier(5) if identifier is None else identifier
 
-        self.tp: Any = None  # Can be int | None or pl.LpVariable
-        self.tn: Any = None  # Can be int | None or pl.LpVariable
-        self.scores: dict | None = None
+        self.tp = None
+        self.tn = None
+        self.scores = None
 
         self.variable_names = {
             "tp": f"tp_{self.identifier}".replace("-", "_"),
@@ -54,7 +54,7 @@ class Fold:
         """
         return {"p": self.p, "n": self.n, "identifier": self.identifier}
 
-    def sample_figures(self, random_state: int | None = None) -> "Fold":
+    def sample_figures(self, random_state: int | None = None) -> Fold:
         """
         Samples the ``tp`` and ``tn`` figures
 
@@ -119,18 +119,25 @@ class Fold:
         self.tp.setInitialValue(int(tp_init))
         self.tn.setInitialValue(int(tn_init))
 
-    def init_lp(self, scores: dict | None = None) -> pl.LpProblem:
+    def init_lp(
+        self, scores: dict | None = None, *, lp_problem: pl.LpProblem | None = None
+    ) -> pl.LpProblem:
         """
         Initialize a linear programming problem by creating the variables for the fold
 
         Args:
             scores (dict|None): the score values to be used to set initial values
+            lp_problem (pl.LpProblem|None): the problem to create the variables in,
+                                            a new problem is created if None
 
         Returns:
-            pl.LpProblem: the updated problem
+            pl.LpProblem: the problem containing the variables
         """
-        self.tp = pl.LpVariable(self.variable_names["tp"], 0, self.p, pl.LpInteger)
-        self.tn = pl.LpVariable(self.variable_names["tn"], 0, self.n, pl.LpInteger)
+        if lp_problem is None:
+            lp_problem = pl.LpProblem(f"fold_{self.identifier}")
+
+        self.tp = lp_problem.add_variable(self.variable_names["tp"], 0, self.p, pl.LpInteger)
+        self.tn = lp_problem.add_variable(self.variable_names["tn"], 0, self.n, pl.LpInteger)
 
         if scores is not None:
             self.set_initial_values(scores)
@@ -140,6 +147,8 @@ class Fold:
             score_subset = list(set(scores.keys()).intersection(set(aggregated_scores)))
 
         self.calculate_scores(score_subset=score_subset)
+
+        return lp_problem
 
     def populate(self, lp_problem: pl.LpProblem) -> pl.LpProblem:
         """

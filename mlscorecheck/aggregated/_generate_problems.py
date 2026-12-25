@@ -3,6 +3,8 @@ This module implements some functionalities to generate random datasets, folding
 evaluations and experiments.
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 from ..core import dict_mean, dict_minmax, init_random_state, round_scores
@@ -17,21 +19,18 @@ from ._folding_utils import create_folds_multiclass, multiclass_stratified_folds
 
 __all__ = [
     "generate_dataset",
-    "generate_folding",
+    "generate_dataset_folding_multiclass",
     "generate_evaluation",
     "generate_experiment",
-    "get_fold_score_bounds",
-    "get_dataset_score_bounds",
+    "generate_folding",
     "generate_scores_for_testsets",
-    "generate_dataset_folding_multiclass",
+    "get_dataset_score_bounds",
+    "get_fold_score_bounds",
 ]
 
 
 def generate_dataset(
-    max_p: int = 100,
-    max_n: int = 100,
-    *,
-    random_state: int | None = None,
+    max_p: int = 500, max_n: int = 500, random_state=None, no_name: bool = False
 ) -> dict:
     """
     Generate a random dataset specification
@@ -83,13 +82,8 @@ def generate_folding(
 
     strategies = ["stratified_sklearn"] if strategies is None else strategies
 
-    dataset_obj = Dataset(**dataset)
-    p, n = dataset_obj.p, dataset_obj.n
-
-    # Ensure p and n are valid integers
-    if p is None or n is None:
-        raise ValueError("Dataset must have valid p and n values")
-
+    dataset = Dataset(**dataset)
+    p, n = dataset.p, dataset.n
     max_folds = min(p, n, max_folds)
 
     n_folds = random_state.randint(1, max_folds + 1)
@@ -101,7 +95,7 @@ def generate_folding(
 
     folding = Folding(n_folds=n_folds, n_repeats=n_repeats, strategy=strategy)
 
-    return {"folds": [fold.to_dict() for fold in folding.generate_folds(dataset_obj, "mos")]}
+    return {"folds": [fold.to_dict() for fold in folding.generate_folds(dataset, "mos")]}
 
 
 def generate_evaluation(  # pylint: disable=too-many-locals
@@ -146,7 +140,7 @@ def generate_evaluation(  # pylint: disable=too-many-locals
     """
     random_state = init_random_state(random_state)
 
-    result: dict = {
+    result = {
         "dataset": generate_dataset(
             max_p=max_p, max_n=max_n, random_state=random_state, no_name=no_name
         )
@@ -256,7 +250,7 @@ def generate_experiment(
     aggregation = aggregation if aggregation is not None else random_state.choice(["som", "mos"])
 
     evaluations = [
-        generate_evaluation(**evaluation_params, random_state=random_state, return_scores=False)
+        generate_evaluation(**evaluation_params, random_state=random_state)
         for _ in range(n_evaluations)
     ]
 
@@ -275,10 +269,7 @@ def generate_experiment(
 
     if evaluation_params.get("feasible_fold_score_bounds") is not None:
         for idx, evaluation in enumerate(experiment.evaluations):
-            # Since return_scores=False, evaluations[idx] should be dict
-            eval_dict = evaluations[idx]
-            assert isinstance(eval_dict, dict), "Evaluation should be dict when return_scores=False"
-            eval_dict["fold_score_bounds"] = get_fold_score_bounds(
+            evaluations[idx]["fold_score_bounds"] = get_fold_score_bounds(
                 evaluation, evaluation_params["feasible_fold_score_bounds"]
             )
 
@@ -310,13 +301,7 @@ def get_dataset_score_bounds(
     Returns:
         dict(str,tuple(float,float)): the score bounds
     """
-    score_bounds = dict_minmax(
-        [
-            evaluation.scores
-            for evaluation in experiment.evaluations
-            if evaluation.scores is not None
-        ]
-    )
+    score_bounds = dict_minmax([evaluation.scores for evaluation in experiment.evaluations])
     for key, value in score_bounds.items():
         score_bounds[key] = (
             max(0.0, value[0] - numerical_tolerance),
@@ -336,7 +321,7 @@ def generate_scores_for_testsets(
     rounding_decimals: int | None = None,
     subset: list | None = None,
     random_state: int | np.random.RandomState | None = None,
-    aggregation: str = "mos"
+    aggregation: str = "mos",
 ) -> dict:
     """
     Sample scores for testsets
@@ -362,8 +347,8 @@ def generate_scores_for_testsets(
         testset["tn"] = random_state.randint(testset["n"] + 1)
 
     if aggregation == "mos":
-        scores_list = [calculate_scores_for_lp(testset) for testset in testsets]
-        scores = round_scores(dict_mean(scores_list), rounding_decimals=rounding_decimals)
+        scores = [calculate_scores_for_lp(testset) for testset in testsets]
+        scores = round_scores(dict_mean(scores), rounding_decimals=rounding_decimals)
         return {key: value for key, value in scores.items() if key in subset}
 
     mean_figures = dict_mean(testsets)
@@ -444,7 +429,7 @@ def generate_dataset_folding_multiclass(
     ]
 
     if aggregation == "mos":
-        scores_list = [
+        scores = [
             calculate_multiclass_scores(
                 sample,
                 average=average,
@@ -453,7 +438,7 @@ def generate_dataset_folding_multiclass(
             )
             for sample in samples
         ]
-        scores = round_scores(dict_mean(scores_list), rounding_decimals=rounding_decimals)
+        scores = round_scores(dict_mean(scores), rounding_decimals=rounding_decimals)
         return dataset, folding, scores
 
     # if aggregation == 'som':

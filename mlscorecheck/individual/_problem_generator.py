@@ -2,27 +2,32 @@
 This module implements a random problem generator
 """
 
+from __future__ import annotations
+
 import numpy as np
 
 from ..scores import calculate_scores
 
 __all__ = [
-    "generate_problems",
+    "create_confusion_matrix",
     "generate_1_problem",
-    "generate_problem_and_scores",
     "generate_multiclass_dataset",
+    "generate_problem_and_scores",
+    "generate_problems",
     "sample_multiclass_dataset",
-    "create_confusion_matrix",]
+]
 
 
 def generate_problem_and_scores(
-    rounding_decimals: int = 4,
     *,
-    random_state: int | np.random.RandomState | None = None,
-    p_bounds: tuple[int, int] = (10, 100),
-    n_bounds: tuple[int, int] = (10, 100),
-    available_scores: list | None = None,
-) -> dict:
+    max_p: int = 1000,
+    max_n: int = 1000,
+    zeros: list | None = None,
+    add_complements: bool | None = None,
+    score_subset: list | None = None,
+    rounding_decimals: int | None = None,
+    random_state=None,
+) -> tuple[dict, dict]:
     """
     Generates a random problem and random but feasible scores
 
@@ -42,7 +47,7 @@ def generate_problem_and_scores(
         max_p=max_p,
         max_n=max_n,
         zeros=zeros,
-        add_complements=add_complements if add_complements is not None else False,
+        add_complements=add_complements,
         random_state=random_state,
     )
     evaluation["beta_negative"] = 2
@@ -194,13 +199,15 @@ def create_confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray) -> np.ndarra
     n_classes = max(y_true.max(), y_pred.max()) + 1
     confusion_matrix = np.zeros(shape=(n_classes, n_classes), dtype=int)
 
-    for true, pred in zip(y_true, y_pred, strict=False):
+    for true, pred in zip(y_true, y_pred, strict=True):
         confusion_matrix[true, pred] += 1
 
     return confusion_matrix
 
 
-def sample_multiclass_dataset(dataset: dict, random_state: int | np.random.RandomState | None = None) -> np.ndarray:
+def sample_multiclass_dataset(
+    dataset: dict, random_state: int | np.random.RandomState | None = None
+) -> np.ndarray:
     """
     Samples a multiclass dataset
 

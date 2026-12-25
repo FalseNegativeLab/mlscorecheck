@@ -42,15 +42,13 @@ def test_check_success_class(random_seed: str, confidence: float, subset: str, c
         class_name (str|list): the names of the lesions constituting the positive class
     """
 
-    testset_list = _prepare_configuration_diaretdb1(
+    testset = _prepare_configuration_diaretdb1(
         subset=subset,
         class_name=class_name,
         confidence=confidence,
         pixel_level=False,
         assumption="fov",
     )
-
-    testset = testset_list[0]  # Extract the first testset from the list
 
     scores = generate_scores_for_testsets(
         [testset],
@@ -86,15 +84,13 @@ def test_check_failure_class(random_seed: int, confidence: float, subset: str, c
         class_name (str|list): the names of the lesions constituting the positive class
     """
 
-    testset_list = _prepare_configuration_diaretdb1(
+    testset = _prepare_configuration_diaretdb1(
         subset=subset,
         class_name=class_name,
         confidence=confidence,
         pixel_level=False,
         assumption="fov",
     )
-
-    testset = testset_list[0]  # Extract the first testset from the list
 
     scores = generate_scores_for_testsets(
         [testset],
@@ -148,7 +144,7 @@ def test_check_success_segmentation_image(
     )
 
     test_idx = 0
-    for test_idx, test_item in enumerate(testsets):
+    for test_idx, test_item in enumerate(testsets):  # noqa: B007 (index used after the loop)
         if test_item["p"] > 0:
             break
 
@@ -203,7 +199,7 @@ def test_check_failure_segmentation_image(
     )
 
     test_idx = 0
-    for test_idx, test_item in enumerate(testsets):
+    for test_idx, test_item in enumerate(testsets):  # noqa: B007 (index used after the loop)
         if test_item["p"] > 0:
             break
 

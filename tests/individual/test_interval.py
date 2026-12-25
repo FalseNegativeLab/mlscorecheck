@@ -311,18 +311,14 @@ def test_interval_union_simplify():
     assert intun.intervals[1].upper_bound == 8
 
     # first union
-    intun = IntervalUnion(
-        [Interval(3, 5), Interval(4, 6), Interval(5, 8), Interval(10, 11)]
-    )
+    intun = IntervalUnion([Interval(3, 5), Interval(4, 6), Interval(5, 8), Interval(10, 11)])
 
     assert len(intun.intervals) == 2
     assert intun.intervals[0].lower_bound == 3
     assert intun.intervals[0].upper_bound == 8
 
     # last union
-    intun = IntervalUnion(
-        [Interval(1, 2), Interval(3, 5), Interval(4, 6), Interval(5, 8)]
-    )
+    intun = IntervalUnion([Interval(1, 2), Interval(3, 5), Interval(4, 6), Interval(5, 8)])
 
     assert len(intun.intervals) == 2
     assert intun.intervals[1].lower_bound == 3
@@ -448,9 +444,7 @@ def test_interval_union_divide():
     Testing addition with interval unions
     """
     intun0 = IntervalUnion([Interval(1, 2), Interval(10, 20), Interval(100, 200)])
-    intun1 = IntervalUnion(
-        [Interval(-1, 1), Interval(2, 8), Interval(0, 1.5), Interval(-2.2, 0)]
-    )
+    intun1 = IntervalUnion([Interval(-1, 1), Interval(2, 8), Interval(0, 1.5), Interval(-2.2, 0)])
 
     div = intun0 / intun1
 
