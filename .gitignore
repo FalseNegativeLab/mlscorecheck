@@ -8,3 +8,9 @@ docs/_build/*
 dist/*
 build/*
 .VSCodeCounter/*
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.venv/
+coverage.xml
+htmlcov/
