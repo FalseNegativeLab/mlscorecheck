@@ -1,28 +1,34 @@
 .. -*- mode: rst -*-
 
-|GitHub|_ |Codecov|_ |pylint|_ |ReadTheDocs|_ |PythonVersion|_ |PyPi|_ |License|_ |Gitter|_
+|CI|_ |Codecov|_ |ReadTheDocs|_ |PyPi|_ |PythonVersion|_ |Downloads|_ |License|_ |Ruff|_ |DOI|_ |Gitter|_
 
 
-.. |GitHub| image:: https://github.com/gykovacs/mlscorecheck/workflows/Python%20package/badge.svg?branch=main
-.. _GitHub: https://github.com/gykovacs/mlscorecheck/workflows/Python%20package/badge.svg?branch=main
+.. |CI| image:: https://github.com/FalseNegativeLab/mlscorecheck/actions/workflows/ci.yml/badge.svg?branch=main
+.. _CI: https://github.com/FalseNegativeLab/mlscorecheck/actions/workflows/ci.yml
 
 .. |Codecov| image:: https://codecov.io/gh/FalseNegativeLab/mlscorecheck/graph/badge.svg?token=27TEFPV0P7
 .. _Codecov: https://codecov.io/gh/FalseNegativeLab/mlscorecheck
 
-.. |pylint| image:: https://img.shields.io/badge/pylint-10.0-brightgreen
-.. _pylint: https://img.shields.io/badge/pylint-10.0-brightgreen
-
 .. |ReadTheDocs| image:: https://readthedocs.org/projects/mlscorecheck/badge/?version=latest
 .. _ReadTheDocs: https://mlscorecheck.readthedocs.io/en/latest/?badge=latest
 
-.. |PythonVersion| image:: https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11-brightgreen
-.. _PythonVersion: https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11-brightgreen
+.. |PythonVersion| image:: https://img.shields.io/pypi/pyversions/mlscorecheck
+.. _PythonVersion: https://pypi.org/project/mlscorecheck/
 
-.. |PyPi| image:: https://badge.fury.io/py/mlscorecheck.svg
-.. _PyPi: https://badge.fury.io/py/mlscorecheck
+.. |PyPi| image:: https://img.shields.io/pypi/v/mlscorecheck
+.. _PyPi: https://pypi.org/project/mlscorecheck/
+
+.. |Downloads| image:: https://static.pepy.tech/badge/mlscorecheck/month
+.. _Downloads: https://pepy.tech/project/mlscorecheck
 
 .. |License| image:: https://img.shields.io/badge/license-MIT-brightgreen
-.. _License: https://img.shields.io/badge/license-MIT-brightgreen
+.. _License: https://github.com/FalseNegativeLab/mlscorecheck/blob/main/LICENSE
+
+.. |Ruff| image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
+.. _Ruff: https://github.com/astral-sh/ruff
+
+.. |DOI| image:: https://img.shields.io/badge/DOI-10.1016%2Fj.neucom.2024.127556-blue
+.. _DOI: https://doi.org/10.1016/j.neucom.2024.127556
 
 .. |Gitter| image:: https://badges.gitter.im/mlscorecheck.svg
 .. _Gitter: https://app.gitter.im/#/room/!AmkvUevcfkobbwcNWS:gitter.im
@@ -40,9 +46,9 @@ Getting started
 The purpose
 -----------
 
-Performance scores of a machine learning technique (binary/multiclass classification, regression) are reported on a dataset and look suspicious (exceptionally high scores possibly due to a typo, uncommon evaluation methodology, data leakage in preparation, incorrect use of statistics, etc.). With the tools implemented in the package ``mlscorecheck``, one can test if the reported performance scores are consistent with each other and the assumptions on the experimental setup up.
+Performance scores of a machine learning technique (binary/multiclass classification, regression) are reported on a dataset and look suspicious (exceptionally high scores possibly due to a typo, uncommon evaluation methodology, data leakage in preparation, incorrect use of statistics, etc.). With the tools implemented in the package ``mlscorecheck``, one can test if the reported performance scores are consistent with each other and the assumptions on the experimental setup.
 
-Testing is as simple as the following example illustrated. Suppose the accuracy, sensitivity and specificity scores are reported for a binary classification testset consisting of p=100 and n=200 samples. All this information is supplied to the suitable test function and the result shows that that inconsistencies were identified: the scores could not be calculated from the confusion matrix of the testset:
+Testing is as simple as the following example illustrates. Suppose the accuracy, sensitivity and specificity scores are reported for a binary classification testset consisting of p=100 and n=200 samples. All this information is supplied to the suitable test function and the result shows that inconsistencies were identified: the scores could not be calculated from the confusion matrix of the testset:
 
 .. code-block:: Python
 
@@ -61,7 +67,8 @@ The consistency tests are numerical and **not** statistical: if inconsistencies 
 Latest news
 -----------
 
-* the 1.0.3 version of the package is released;
+* the package has been modernized: it supports Python 3.11 to 3.15 and PuLP 4 (with the HiGHS solver, installed automatically), and the packaging, testing and release pipelines have been renewed;
+* the paper describing the package is published in Neurocomputing: https://doi.org/10.1016/j.neucom.2024.127556
 * the paper describing the numerical techniques is available as a preprint at: https://arxiv.org/abs/2310.12527
 * the full documentation is available at: https://mlscorecheck.readthedocs.io/en/latest/
 * tutorial on Medium.com: https://medium.com/p/e1baaba57610
@@ -104,17 +111,13 @@ and the methodology:
 Installation
 ------------
 
-The package has only basic requirements when used for consistency testing:
+The package supports Python 3.11 and newer. Its requirements, installed automatically, are
 
-* ``numpy``
-* ``pulp``
-* ``scikit-learn``
+* ``numpy``,
+* ``scikit-learn``,
+* ``pulp`` and ``highspy`` (the linear programming interface and the HiGHS solver; PuLP 4 does not bundle a solver anymore).
 
-.. code-block:: bash
-
-    pip install numpy pulp
-
-In order to execute the unit tests for the computer algebra components or reproduce the algebraic solutions, either ``sympy`` or ``sage`` needs to be installed. The installation of ``sympy`` can be done in the usual way. To install ``sage`` in a ``conda`` environment, one needs to add the ``conda-forge`` channel first:
+The computer algebra components (``mlscorecheck.symbolic``) need ``sympy`` (installed by ``pip install "mlscorecheck[symbolic]"``) or ``sage``. To install ``sage`` in a ``conda`` environment, one needs to add the ``conda-forge`` channel first:
 
 .. code-block:: bash
 
@@ -134,6 +137,20 @@ Alternatively, one can clone the latest version of the package from GitHub and i
     git clone git@github.com:FalseNegativeLab/mlscorecheck.git
     cd mlscorecheck
     pip install .
+
+Development
+-----------
+
+The development environment is managed by `uv <https://docs.astral.sh/uv/>`_:
+
+.. code-block:: bash
+
+    uv sync                      # create .venv with the package and all development tools
+    uv run pytest -n auto        # run the tests
+    uv run ruff check .          # lint
+    uv run ruff format .         # format
+    uv run mypy                  # type check
+    uv run pre-commit install    # run ruff on every commit
 
 
 Introduction
@@ -721,15 +738,17 @@ The supported scenarios:
 * retinal vessel segmentation results on the CHASE_DB1 [CHASE_DB1]_ dataset;
 * retina image labeling using the DIARETDB0 [DIARETDB0]_ dataset;
 * retina image labeling and the segmentation of lesions using the DIARETDB1 [DIARETDB1]_ dataset;
-* retinal optic disk and optic cup segmentation using the DHRISTI_GS [DRISHTI_GS]_ dataset;
+* retinal optic disk and optic cup segmentation using the DRISHTI_GS [DRISHTI_GS]_ dataset;
 * classification of skin lesion images using the ISIC2016 [ISIC2016]_ dataset;
 * classification of skin lesion images using the ISIC2017 [ISIC2017]_ dataset;
-* classification of term-preterm delivery in pregnance using EHG signals and the TPEHG [TPEHG]_ dataset.
+* classification of term-preterm delivery in pregnancy using EHG signals and the TPEHG [TPEHG]_ dataset.
 
 Contribution
 ============
 
 We kindly encourage any experts to provide further, field specific dataset and experiment specifications and test bundles to facilitate the reporting of clean and reproducible results in any field related to binary classification!
+
+To set up the development environment and run the checks the CI runs, see the `Development`_ section. Pull requests are tested on Linux, Windows and macOS with all supported Python versions, and need to pass ``ruff``, ``mypy`` and the full test suite.
 
 References
 ==========

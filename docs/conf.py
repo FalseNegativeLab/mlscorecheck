@@ -21,16 +21,18 @@
 import os
 import sys
 
-sys.path.append(os.path.abspath(".."))
+sys.path.insert(0, os.path.abspath(".."))
+
+import mlscorecheck  # noqa: E402
 
 project = "mlscorecheck"
-copyright = "2023, György Kovács"
+copyright = "2023-2026, György Kovács"
 author = "György Kovács"
 
 # The short X.Y version
-version = "1.0.3"
+version = mlscorecheck.__version__
 # The full version, including alpha/beta/rc tags
-release = "1.0.3"
+release = mlscorecheck.__version__
 
 
 # -- General configuration ---------------------------------------------------
